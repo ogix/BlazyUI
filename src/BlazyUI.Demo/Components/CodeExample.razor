@@ -58,7 +58,7 @@
     {
         if (firstRender && DefaultExpanded)
         {
-            await JSRuntime.InvokeVoidAsync("codeHighlight.highlight", codeId);
+            await HighlightAsync();
         }
     }
 
@@ -70,20 +70,40 @@
             await Task.Yield();
             StateHasChanged();
             await Task.Delay(1);
+            await HighlightAsync();
+        }
+    }
+
+    private async Task HighlightAsync()
+    {
+        try
+        {
             await JSRuntime.InvokeVoidAsync("codeHighlight.highlight", codeId);
+        }
+        catch (JSException)
+        {
+            // Highlighting is cosmetic; leave the code unhighlighted if the script failed.
         }
     }
 
     private async Task CopyCode()
     {
-        var success = await JSRuntime.InvokeAsync<bool>("codeHighlight.copyToClipboard", Code);
+        bool success;
+        try
+        {
+            success = await JSRuntime.InvokeAsync<bool>("codeHighlight.copyToClipboard", Code);
+        }
+        catch (JSException)
+        {
+            return;
+        }
+
         if (success)
         {
             copied = true;
             StateHasChanged();
             await Task.Delay(2000);
             copied = false;
-            StateHasChanged();
         }
     }
 }

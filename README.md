@@ -3,7 +3,7 @@
 **A Blazor component library wrapping DaisyUI v5 with Tailwind CSS v4**
 
 [![NuGet](https://img.shields.io/nuget/v/BlazyUI.svg)](https://www.nuget.org/packages/BlazyUI)
-![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)
+![.NET](https://img.shields.io/badge/.NET-10.0%20%7C%2011.0-512BD4)
 ![DaisyUI](https://img.shields.io/badge/DaisyUI-v5-5A0EF8)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-v4-38BDF8)
 ![License](https://img.shields.io/badge/License-MIT-green)
@@ -225,7 +225,7 @@ Override component styles using the `Class` parameter. TailwindMerge handles cla
 
 ### Prerequisites
 
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download)
+- [.NET 10.0 or 11.0 SDK](https://dotnet.microsoft.com/download)
 - [Node.js](https://nodejs.org/) (for Tailwind CSS)
 
 ### Build and Run

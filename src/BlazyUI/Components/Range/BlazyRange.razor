@@ -44,6 +44,12 @@
     [Parameter]
     public BlazyRangeColor Color { get; set; } = BlazyRangeColor.Default;
 
+    /// <summary>
+    /// Renders the slider vertically (range-vertical). The height follows the parent's height, up to 20rem.
+    /// </summary>
+    [Parameter]
+    public bool Vertical { get; set; }
+
     /// <inheritdoc />
     protected override string GetErrorColorClass() => "range-error";
 
@@ -67,7 +73,8 @@
     private string ComputedCssClass => MergeClasses(
         "range",
         SizeClass,
-        ColorClass
+        ColorClass,
+        Vertical ? "range-vertical" : null
     );
 
     private void OnInput(ChangeEventArgs e)

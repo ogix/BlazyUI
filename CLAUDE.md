@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-BlazyUI is a Blazor component library wrapping DaisyUI v5 with Tailwind CSS v4. It targets .NET 10.0 and provides strongly-typed Blazor components.
+BlazyUI is a Blazor component library wrapping DaisyUI v5 with Tailwind CSS v4. It multi-targets .NET 10.0 (LTS) and .NET 11.0 (the demo app runs on .NET 11.0) and provides strongly-typed Blazor components.
 
 ## Build Commands
 

@@ -12,13 +12,21 @@
     [Parameter]
     public BlazyMenuDirection Direction { get; set; } = BlazyMenuDirection.Vertical;
 
+    /// <summary>
+    /// Opens nested submenus as pages that slide over the parent menu (menu-paged),
+    /// instead of expanding them inline. Useful for deep menus in narrow spaces.
+    /// </summary>
+    [Parameter]
+    public bool Paged { get; set; }
+
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
     private string CssClass => MergeClasses(
         "menu",
         SizeClass,
-        DirectionClass
+        DirectionClass,
+        Paged ? "menu-paged" : null
     );
 
     private string SizeClass => Size switch

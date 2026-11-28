@@ -1,5 +1,6 @@
 @page "/quickgrid"
 @using Microsoft.AspNetCore.Components.QuickGrid
+@implements IDisposable
 
 <PageTitle>QuickGrid with DaisyUI</PageTitle>
 
@@ -168,6 +169,13 @@
     private record Person(int Id, string Name, string Email, string Department);
 
     private PaginationState pagination = new() { ItemsPerPage = 5 };
+
+    // The grid sets the total item count after its first render; re-render so the pager shows "Page 1 of N".
+    protected override void OnInitialized() => pagination.TotalItemCountChanged += OnTotalItemCountChanged;
+
+    private void OnTotalItemCountChanged(object? sender, int? count) => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => pagination.TotalItemCountChanged -= OnTotalItemCountChanged;
 
     private IQueryable<Person> people = new List<Person>
     {

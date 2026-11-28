@@ -117,6 +117,24 @@
 </section>
 
 <section class="mb-8">
+    <h2 class="text-xl font-semibold mb-4">Paged Submenus</h2>
+    <p class="mb-4 text-base-content/70">With <code>Paged</code>, opening a submenu slides it over the parent like a page, with a Back item to return.</p>
+    <CodeExample Code="@pagedCode">
+        <BlazyMenu Paged Class="bg-base-200 rounded-box w-56">
+            <BlazyMenuItem Href="#">Home</BlazyMenuItem>
+            <BlazyMenuDropdown Label="Products">
+                <BlazyMenuItem Href="#">Laptops</BlazyMenuItem>
+                <BlazyMenuDropdown Label="Accessories">
+                    <BlazyMenuItem Href="#">Keyboards</BlazyMenuItem>
+                    <BlazyMenuItem Href="#">Mice</BlazyMenuItem>
+                </BlazyMenuDropdown>
+            </BlazyMenuDropdown>
+            <BlazyMenuItem Href="#">Contact</BlazyMenuItem>
+        </BlazyMenu>
+    </CodeExample>
+</section>
+
+<section class="mb-8">
     <h2 class="text-xl font-semibold mb-4">Horizontal Menu</h2>
     <CodeExample Code="@horizontalCode">
         <BlazyMenu Direction="BlazyMenuDirection.Horizontal" Class="bg-base-200 rounded-box">
@@ -218,6 +236,18 @@
 </section>
 
 @code {
+    private string pagedCode = @"<BlazyMenu Paged Class=""bg-base-200 rounded-box w-56"">
+    <BlazyMenuItem Href=""#"">Home</BlazyMenuItem>
+    <BlazyMenuDropdown Label=""Products"">
+        <BlazyMenuItem Href=""#"">Laptops</BlazyMenuItem>
+        <BlazyMenuDropdown Label=""Accessories"">
+            <BlazyMenuItem Href=""#"">Keyboards</BlazyMenuItem>
+            <BlazyMenuItem Href=""#"">Mice</BlazyMenuItem>
+        </BlazyMenuDropdown>
+    </BlazyMenuDropdown>
+    <BlazyMenuItem Href=""#"">Contact</BlazyMenuItem>
+</BlazyMenu>";
+
     private string basicCode = @"<BlazyMenu Class=""bg-base-200 rounded-box w-56"">
     <BlazyMenuItem>
         <a>Item 1</a>

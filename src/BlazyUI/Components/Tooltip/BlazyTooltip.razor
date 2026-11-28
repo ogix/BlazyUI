@@ -35,6 +35,12 @@
     public BlazyTooltipPosition Position { get; set; } = BlazyTooltipPosition.Default;
 
     /// <summary>
+    /// The alignment of the tooltip along its position axis, e.g. start-aligned for elements near a screen edge.
+    /// </summary>
+    [Parameter]
+    public BlazyTooltipAlign Align { get; set; } = BlazyTooltipAlign.Default;
+
+    /// <summary>
     /// The color variant of the tooltip.
     /// </summary>
     [Parameter]
@@ -57,6 +63,7 @@
     private string CssClass => MergeClasses(
         "tooltip",
         PositionClass,
+        AlignClass,
         ColorClass,
         Open ? "tooltip-open" : null
     );
@@ -69,6 +76,15 @@
         BlazyTooltipPosition.Left => "tooltip-left",
         BlazyTooltipPosition.Right => "tooltip-right",
         _ => throw new ArgumentOutOfRangeException(nameof(Position), Position, null)
+    };
+
+    private string? AlignClass => Align switch
+    {
+        BlazyTooltipAlign.Default => null,
+        BlazyTooltipAlign.Start => "tooltip-start",
+        BlazyTooltipAlign.Center => "tooltip-center",
+        BlazyTooltipAlign.End => "tooltip-end",
+        _ => throw new ArgumentOutOfRangeException(nameof(Align), Align, null)
     };
 
     private string? ColorClass => Color switch

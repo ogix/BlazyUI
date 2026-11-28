@@ -36,6 +36,24 @@
 </section>
 
 <section class="mb-8">
+    <h2 class="text-xl font-semibold mb-4">Alignment</h2>
+    <p class="mb-4 text-base-content/70">Align the tooltip to the start or end edge of the element, e.g. for elements near the screen edge.</p>
+    <CodeExample Code="@alignCode">
+        <div class="flex flex-wrap gap-x-40 gap-y-16 px-4 py-8">
+            <BlazyTooltip Text="Start-aligned tooltip" Align="BlazyTooltipAlign.Start" Open>
+                <BlazyButton>Start</BlazyButton>
+            </BlazyTooltip>
+            <BlazyTooltip Text="Centered tooltip" Align="BlazyTooltipAlign.Center" Open>
+                <BlazyButton>Center</BlazyButton>
+            </BlazyTooltip>
+            <BlazyTooltip Text="End-aligned tooltip" Align="BlazyTooltipAlign.End" Open>
+                <BlazyButton>End</BlazyButton>
+            </BlazyTooltip>
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-8">
     <h2 class="text-xl font-semibold mb-4">Colors</h2>
     <CodeExample Code="@colorsCode">
         <div class="flex flex-wrap gap-16 py-8">
@@ -134,6 +152,16 @@
 </BlazyTooltip>
 <BlazyTooltip Text=""Right tooltip"" Position=""BlazyTooltipPosition.Right"">
     <BlazyButton>Right</BlazyButton>
+</BlazyTooltip>";
+
+    private string alignCode = @"<BlazyTooltip Text=""Start-aligned tooltip"" Align=""BlazyTooltipAlign.Start"">
+    <BlazyButton>Start</BlazyButton>
+</BlazyTooltip>
+<BlazyTooltip Text=""Centered tooltip"" Align=""BlazyTooltipAlign.Center"">
+    <BlazyButton>Center</BlazyButton>
+</BlazyTooltip>
+<BlazyTooltip Text=""End-aligned tooltip"" Align=""BlazyTooltipAlign.End"">
+    <BlazyButton>End</BlazyButton>
 </BlazyTooltip>";
 
     private string colorsCode = @"<BlazyTooltip Text=""Neutral tooltip"" Color=""BlazyTooltipColor.Neutral"" Open>
