@@ -83,6 +83,16 @@
         Context?.OnTabSelected?.Invoke(EffectiveId);
     }
 
+    protected override void OnParametersSet()
+    {
+        // Record the activation here as well as in BlazyTabs: without an ActiveTab binding, the initially
+        // shown tab comes from DefaultActive, which only the item knows. LazyOnce must keep it after a switch.
+        if (Context?.LoadMode == BlazyTabLoadMode.LazyOnce && IsChecked)
+        {
+            Context.ActivatedTabs.Add(EffectiveId);
+        }
+    }
+
     private bool ShouldRenderContent => Context?.LoadMode switch
     {
         BlazyTabLoadMode.Lazy => IsChecked,

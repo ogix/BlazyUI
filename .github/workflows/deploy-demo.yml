@@ -43,6 +43,11 @@ jobs:
         run: npm run build:css
         working-directory: src/BlazyUI.Demo
 
+      # Regenerate llms.txt from the component folders so the served copy never lags behind the library.
+      - name: Generate llms.txt
+        run: ./generate-llms-txt.ps1
+        shell: pwsh
+
       - name: Publish Blazor app
         run: dotnet publish src/BlazyUI.Demo/BlazyUI.Demo.csproj -c Release -o release
 

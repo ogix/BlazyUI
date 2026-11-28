@@ -1,0 +1,37 @@
+@inherits BlazyTestContext
+
+@code {
+    [Fact]
+    public void Trigger_IsTypeButton_SoItDoesNotSubmitForms()
+    {
+        var cut = Render(@<BlazyDropdown>
+                              <TriggerContent>Menu</TriggerContent>
+                              <ChildContent>Items</ChildContent>
+                          </BlazyDropdown>);
+
+        var trigger = cut.Find("button");
+        Assert.Equal("button", trigger.GetAttribute("type"));
+        Assert.Equal("Menu", trigger.TextContent.Trim());
+
+        // The trigger targets the popover panel.
+        var panel = cut.Find("div[popover]");
+        Assert.Equal(panel.Id, trigger.GetAttribute("popovertarget"));
+    }
+
+    [Fact]
+    public void ConsumerType_OverridesDefault()
+    {
+        var cut = Render(@<BlazyDropdown type="submit">Items</BlazyDropdown>);
+
+        Assert.Equal("submit", cut.Find("button").GetAttribute("type"));
+    }
+
+    [Fact]
+    public void TwoDropdowns_HaveDistinctPopoverIds()
+    {
+        var first = Render(@<BlazyDropdown>One</BlazyDropdown>);
+        var second = Render(@<BlazyDropdown>Two</BlazyDropdown>);
+
+        Assert.NotEqual(first.Find("div[popover]").Id, second.Find("div[popover]").Id);
+    }
+}

@@ -1,0 +1,109 @@
+@inherits BlazyTestContext
+
+@code {
+    private static IReadOnlyList<string> PanelTexts<TComponent>(IRenderedComponent<TComponent> cut)
+        where TComponent : IComponent =>
+        cut.FindAll("[role=tabpanel]").Select(p => p.TextContent.Trim()).ToList();
+
+    [Fact]
+    public void SelectingTab_FiresActiveTabChanged()
+    {
+        string? changed = null;
+        var cut = Render(@<BlazyTabs ActiveTabChanged="@((string? id) => changed = id)">
+                              <BlazyTabItem Id="a" Label="A" DefaultActive="true">Panel A</BlazyTabItem>
+                              <BlazyTabItem Id="b" Label="B">Panel B</BlazyTabItem>
+                          </BlazyTabs>);
+
+        cut.FindAll("input[role=tab]")[1].Change(true);
+
+        Assert.Equal("b", changed);
+        Assert.True(cut.FindAll("input[role=tab]")[1].HasAttribute("checked"));
+    }
+
+    [Fact]
+    public void AllTabs_ShareOneGroupName()
+    {
+        var cut = Render(@<BlazyTabs>
+                              <BlazyTabItem Label="A">Panel A</BlazyTabItem>
+                              <BlazyTabItem Label="B">Panel B</BlazyTabItem>
+                          </BlazyTabs>);
+
+        var names = cut.FindAll("input[role=tab]").Select(t => t.GetAttribute("name")).Distinct().ToList();
+        Assert.Single(names);
+    }
+
+    [Fact]
+    public void Eager_RendersEveryPanel()
+    {
+        var cut = Render(@<BlazyTabs ActiveTab="a">
+                              <BlazyTabItem Id="a" Label="A">Panel A</BlazyTabItem>
+                              <BlazyTabItem Id="b" Label="B">Panel B</BlazyTabItem>
+                          </BlazyTabs>);
+
+        Assert.Equal(new[] { "Panel A", "Panel B" }, PanelTexts(cut));
+    }
+
+    [Fact]
+    public void Lazy_WithBinding_RendersOnlyActivePanel()
+    {
+        var active = "a";
+        var cut = Render(@<BlazyTabs @bind-ActiveTab="active" LoadMode="BlazyTabLoadMode.Lazy">
+                              <BlazyTabItem Id="a" Label="A">Panel A</BlazyTabItem>
+                              <BlazyTabItem Id="b" Label="B">Panel B</BlazyTabItem>
+                          </BlazyTabs>);
+
+        Assert.Equal(new[] { "Panel A" }, PanelTexts(cut));
+
+        cut.FindAll("input[role=tab]")[1].Change(true);
+
+        Assert.Equal("b", active);
+        Assert.Equal(new[] { "Panel B" }, PanelTexts(cut));
+    }
+
+    [Fact]
+    public void LazyOnce_WithBinding_KeepsVisitedPanels()
+    {
+        var active = "a";
+        var cut = Render(@<BlazyTabs @bind-ActiveTab="active" LoadMode="BlazyTabLoadMode.LazyOnce">
+                              <BlazyTabItem Id="a" Label="A">Panel A</BlazyTabItem>
+                              <BlazyTabItem Id="b" Label="B">Panel B</BlazyTabItem>
+                              <BlazyTabItem Id="c" Label="C">Panel C</BlazyTabItem>
+                          </BlazyTabs>);
+
+        Assert.Equal(new[] { "Panel A" }, PanelTexts(cut));
+
+        cut.FindAll("input[role=tab]")[1].Change(true);
+
+        Assert.Equal(new[] { "Panel A", "Panel B" }, PanelTexts(cut));
+    }
+
+    [Fact]
+    public void Lazy_WithoutBinding_FollowsDefaultActiveThenSelection()
+    {
+        var cut = Render(@<BlazyTabs LoadMode="BlazyTabLoadMode.Lazy">
+                              <BlazyTabItem Id="a" Label="A" DefaultActive="true">Panel A</BlazyTabItem>
+                              <BlazyTabItem Id="b" Label="B">Panel B</BlazyTabItem>
+                          </BlazyTabs>);
+
+        Assert.Equal(new[] { "Panel A" }, PanelTexts(cut));
+
+        cut.FindAll("input[role=tab]")[1].Change(true);
+
+        Assert.Equal(new[] { "Panel B" }, PanelTexts(cut));
+    }
+
+    [Fact]
+    public void LazyOnce_WithoutBinding_KeepsDefaultActivePanelAfterSwitching()
+    {
+        var cut = Render(@<BlazyTabs LoadMode="BlazyTabLoadMode.LazyOnce">
+                              <BlazyTabItem Id="a" Label="A" DefaultActive="true">Panel A</BlazyTabItem>
+                              <BlazyTabItem Id="b" Label="B">Panel B</BlazyTabItem>
+                          </BlazyTabs>);
+
+        Assert.Equal(new[] { "Panel A" }, PanelTexts(cut));
+
+        cut.FindAll("input[role=tab]")[1].Change(true);
+
+        Assert.Equal(new[] { "Panel A", "Panel B" }, PanelTexts(cut));
+    }
+}

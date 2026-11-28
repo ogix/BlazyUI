@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      # The demo project runs `npm run build:css` during a Release build.
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: src/BlazyUI.Demo/package-lock.json
+
+      - name: Install npm dependencies
+        run: npm ci
+        working-directory: src/BlazyUI.Demo
+
+      - name: Build
+        run: dotnet build BlazyUI.slnx -c Release
+
+      # global.json opts `dotnet test` into Microsoft.Testing.Platform (xunit.v3).
+      - name: Test
+        run: dotnet test --solution BlazyUI.slnx -c Release --no-build
+
+      - name: Pack (smoke check)
+        run: dotnet pack src/BlazyUI/BlazyUI.csproj -c Release --no-build -o artifacts

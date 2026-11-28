@@ -16,8 +16,8 @@
 
 ## Services
 
-- [IModalService](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Modal/IModalService.cs): Modal dialog API (Show, Confirm, Alert methods)
-- [IToastService](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Toast/IToastService.cs): Toast notification API (Success, Error, Info, Warning)
+- [IBlazyModalService](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Modal/IBlazyModalService.cs): Modal dialog API (Show, Confirm, Alert methods)
+- [IBlazyToastService](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Toast/IBlazyToastService.cs): Toast notification API (Success, Error, Info, Warning)
 - [ServiceCollectionExtensions](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Extensions/ServiceCollectionExtensions.cs): AddBlazyUI() service registration
 
 ## Components - Layout
@@ -44,6 +44,7 @@
 - [BlazyFormField](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/FormField/BlazyFormField.razor): Complete form field with label, input, and validation
 - [BlazyLabel](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Label/BlazyLabel.razor): Form field labels with required indicator
 - [BlazyNumberInput](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/NumberInput/BlazyNumberInput.razor): Numeric input with validation support
+- [BlazyOtp](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Otp/BlazyOtp.razor): One-time code input with per-character boxes
 - [BlazyRadio](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Radio/BlazyRadio.razor): Single selection from radio button options
 - [BlazyRange](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Range/BlazyRange.razor): Slider input for numeric range selection
 - [BlazyRating](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Rating/BlazyRating.razor): Star rating input component
@@ -56,6 +57,7 @@
 ## Components - Visual/Feedback
 
 - [BlazyAlert](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Alert/BlazyAlert.razor): Contextual feedback messages with color variants
+- [BlazyAura](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Aura/BlazyAura.razor): Animated light border or glow to highlight an element
 - [BlazyAvatar](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Avatar/BlazyAvatar.razor): User profile images and placeholder initials with status indicators
 - [BlazyBadge](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Badge/BlazyBadge.razor): Small status indicators and labels
 - [BlazyButton](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Button/BlazyButton.razor): Interactive buttons with colors, sizes, and states
@@ -72,12 +74,13 @@
 ## Components - Dialogs/Overlays
 
 - [BlazyDropdown](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Dropdown/BlazyDropdown.razor): Popover-based dropdown menu with position and alignment control
-- [BlazyModal](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Modal/BlazyModal.razor): Dialog windows via IModalService
-- [BlazyToast](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Toast/BlazyToast.razor): Toast notifications via IToastService
+- [BlazyModal](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Modal/BlazyModalProvider.razor): Dialog windows via IBlazyModalService
+- [BlazyToast](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Toast/BlazyToastProvider.razor): Toast notifications via IBlazyToastService
 
 
 ## Components - Navigation
 
+- [BlazyMegamenu](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Megamenu/BlazyMegamenu.razor): Wide navigation panels with grouped links
 - [BlazyMenu](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Menu/BlazyMenu.razor): Vertical menu with items and nested dropdowns
 - [BlazySteps](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/src/BlazyUI/Components/Steps/BlazySteps.razor): Step-by-step navigation with color and direction support
 
@@ -88,7 +91,6 @@ Design documents and implementation plans for deeper understanding:
 - [Alert Component Design](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-01-17-alert-component-design.md)
 - [Button Component Design](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-01-17-button-component-design.md)
 - [Code Example Component Design](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-01-17-code-example-component-design.md)
-- [Component Implementation Plan](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-01-17-component-implementation-plan.md)
 - [Loading Design](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-01-17-loading-design.md)
 - [Navbar Design](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-01-17-navbar-design.md)
 - [Phase1 Foundation](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-01-17-phase1-foundation.md)
@@ -97,3 +99,7 @@ Design documents and implementation plans for deeper understanding:
 - [Modal Design](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-01-19-modal-design.md)
 - [Modal Implementation](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-01-19-modal-implementation.md)
 - [Demo Navigation Design](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-01-21-demo-navigation-design.md)
+- [Aura Design](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-11-28-aura-design.md)
+- [Megamenu Design](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-11-28-megamenu-design.md)
+- [Modal Showmodal Design](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-11-28-modal-showmodal-design.md)
+- [Otp Design](https://raw.githubusercontent.com/ogix/BlazyUI/refs/heads/main/docs/plans/2026-11-28-otp-design.md)

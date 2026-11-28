@@ -26,6 +26,7 @@ $OutputPath = "src/BlazyUI.Demo/wwwroot/llms.txt"
 $ComponentDescriptions = @{
     "Accordion"      = "Collapsible content sections with expandable panels"
     "Alert"          = "Contextual feedback messages with color variants"
+    "Aura"           = "Animated light border or glow to highlight an element"
     "Avatar"         = "User profile images and placeholder initials with status indicators"
     "Badge"          = "Small status indicators and labels"
     "Button"         = "Interactive buttons with colors, sizes, and states"
@@ -47,8 +48,10 @@ $ComponentDescriptions = @{
     "Label"          = "Form field labels with required indicator"
     "Loading"        = "Loading spinners and skeleton animations"
     "NumberInput"    = "Numeric input with validation support"
+    "Otp"            = "One-time code input with per-character boxes"
     "Menu"           = "Vertical menu with items and nested dropdowns"
-    "Modal"          = "Dialog windows via IModalService"
+    "Megamenu"       = "Wide navigation panels with grouped links"
+    "Modal"          = "Dialog windows via IBlazyModalService"
     "NavBar"         = "Top navigation bar with responsive layout"
     "Progress"       = "Progress bars with value indication"
     "Radio"          = "Single selection from radio button options"
@@ -63,7 +66,7 @@ $ComponentDescriptions = @{
     "Textarea"       = "Multi-line text input with validation"
     "TextInput"      = "Text, email, password inputs with validation"
     "Timeline"       = "Chronological event display"
-    "Toast"          = "Toast notifications via IToastService"
+    "Toast"          = "Toast notifications via IBlazyToastService"
     "Toggle"         = "Switch/toggle input for boolean values"
     "Tooltip"        = "Hover information tooltips"
 }
@@ -71,10 +74,10 @@ $ComponentDescriptions = @{
 # Component categories for organization
 $ComponentCategories = @{
     "Layout" = @("Card", "Accordion", "Collapse", "Divider", "Drawer", "Join", "NavBar", "Tabs", "Timeline")
-    "Form Inputs" = @("TextInput", "Textarea", "Select", "Checkbox", "CheckboxGroup", "Radio", "Toggle", "Range", "Rating", "FileInput", "DateInput", "NumberInput", "Fieldset", "FormField", "Label", "FieldValidator")
-    "Visual/Feedback" = @("Alert", "Avatar", "Badge", "Button", "Loading", "Progress", "Skeleton", "Stat", "Status", "Tooltip", "Kbd", "Indicator")
+    "Form Inputs" = @("TextInput", "Textarea", "Select", "Checkbox", "CheckboxGroup", "Radio", "Toggle", "Range", "Rating", "FileInput", "DateInput", "NumberInput", "Otp", "Fieldset", "FormField", "Label", "FieldValidator")
+    "Visual/Feedback" = @("Alert", "Aura", "Avatar", "Badge", "Button", "Loading", "Progress", "Skeleton", "Stat", "Status", "Tooltip", "Kbd", "Indicator")
     "Dialogs/Overlays" = @("Dropdown", "Modal", "Toast")
-    "Navigation" = @("Menu", "Steps")
+    "Navigation" = @("Megamenu", "Menu", "Steps")
 }
 
 # Folders to exclude from component discovery
@@ -163,7 +166,18 @@ function Get-ComponentUrl {
     #>
     param([string]$ComponentName)
 
-    return "$RepoUrl/$ComponentsPath/$ComponentName/Blazy$ComponentName.razor"
+    # Most folders hold Blazy<Name>.razor; service-driven ones (Modal, Toast) only have a provider,
+    # so fall back to the folder's first Blazy*.razor to avoid a dead link.
+    $fileName = "Blazy$ComponentName.razor"
+    $componentDir = Join-Path (Join-Path $PSScriptRoot $ComponentsPath) $ComponentName
+    if (-not (Test-Path (Join-Path $componentDir $fileName))) {
+        $fallback = Get-ChildItem -Path $componentDir -Filter "Blazy*.razor" | Sort-Object Name | Select-Object -First 1
+        if ($fallback) {
+            $fileName = $fallback.Name
+        }
+    }
+
+    return "$RepoUrl/$ComponentsPath/$ComponentName/$fileName"
 }
 
 function Build-LlmsTxt {
@@ -196,8 +210,8 @@ function Build-LlmsTxt {
 
 ## Services
 
-- [IModalService]($RepoUrl/$ComponentsPath/Modal/IModalService.cs): Modal dialog API (Show, Confirm, Alert methods)
-- [IToastService]($RepoUrl/$ComponentsPath/Toast/IToastService.cs): Toast notification API (Success, Error, Info, Warning)
+- [IBlazyModalService]($RepoUrl/$ComponentsPath/Modal/IBlazyModalService.cs): Modal dialog API (Show, Confirm, Alert methods)
+- [IBlazyToastService]($RepoUrl/$ComponentsPath/Toast/IBlazyToastService.cs): Toast notification API (Success, Error, Info, Warning)
 - [ServiceCollectionExtensions]($RepoUrl/src/BlazyUI/Extensions/ServiceCollectionExtensions.cs): AddBlazyUI() service registration
 "@
 

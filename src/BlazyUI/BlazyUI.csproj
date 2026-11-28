@@ -16,6 +16,22 @@
     <RepositoryType>git</RepositoryType>
     <PackageTags>blazor;daisyui;tailwindcss;components;ui;razor</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- XML docs ship in the package so consumers get IntelliSense. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591 (missing XML comment on a public member): 87 members lack docs today. Other doc warnings stay on. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <!-- SourceLink (built into the .NET SDK) plus a .snupkg symbol package, so consumers can step into the source. -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <!-- Deterministic paths in CI builds, so the published PDBs map to the repository rather than the build machine. -->
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,7 +44,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="TailwindMerge.NET" Version="1.*" />
+    <PackageReference Include="TailwindMerge.NET" Version="1.5.0" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
