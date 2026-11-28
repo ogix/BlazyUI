@@ -1,0 +1,140 @@
+@namespace BlazyUI
+@inherits BlazyInputBase<string>
+
+<label class="@ComputedCssClass">
+    @for (var i = 0; i < Length; i++)
+    {
+        <span></span>
+    }
+    <input type="text"
+           id="@GetFieldId()"
+           name="@GetFieldName()"
+           autocomplete="one-time-code"
+           inputmode="@(Alphanumeric ? "text" : "numeric")"
+           pattern="@Pattern"
+           value="@CurrentValueAsString"
+           disabled="@Disabled"
+           @oninput="OnInputAsync"
+           @attributes="AdditionalAttributes"
+           maxlength="@Length"
+           required />
+</label>
+
+@code {
+    /// <summary>
+    /// Number of characters in the code (1–8). Defaults to 6.
+    /// daisyUI only provides layout rules for up to 8 boxes.
+    /// </summary>
+    [Parameter]
+    public int Length { get; set; } = 6;
+
+    /// <summary>
+    /// The size of the OTP boxes.
+    /// </summary>
+    [Parameter]
+    public BlazyOtpSize Size { get; set; } = BlazyOtpSize.Default;
+
+    /// <summary>
+    /// The color of the OTP boxes when focused.
+    /// </summary>
+    [Parameter]
+    public BlazyOtpColor Color { get; set; } = BlazyOtpColor.Default;
+
+    /// <summary>
+    /// Connects the character boxes together (otp-joined).
+    /// </summary>
+    [Parameter]
+    public bool Joined { get; set; }
+
+    /// <summary>
+    /// Accept letters as well as digits. When false (default) the input is numeric only.
+    /// </summary>
+    [Parameter]
+    public bool Alphanumeric { get; set; }
+
+    /// <summary>
+    /// Raised with the code when the user has entered <see cref="Length"/> valid characters.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> OnComplete { get; set; }
+
+    private string Pattern => Alphanumeric ? $"[A-Za-z0-9]{{{Length}}}" : $"[0-9]{{{Length}}}";
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (Length is < 1 or > 8)
+            throw new ArgumentOutOfRangeException(nameof(Length), Length, "BlazyOtp Length must be between 1 and 8.");
+
+        base.OnParametersSet();
+    }
+
+    /// <inheritdoc />
+    protected override string GetErrorColorClass() => "otp-error";
+
+    /// <inheritdoc />
+    protected override bool TryParseValueFromString(
+        string? value,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? result,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
+    {
+        value ??= string.Empty;
+
+        if (!IsAllowed(value))
+        {
+            result = null;
+            validationErrorMessage = Alphanumeric
+                ? "The code may only contain letters and digits."
+                : "The code may only contain digits.";
+            return false;
+        }
+
+        result = value;
+        validationErrorMessage = null;
+        return true;
+    }
+
+    private bool IsAllowed(string value)
+        => Alphanumeric ? value.All(char.IsAsciiLetterOrDigit) : value.All(char.IsAsciiDigit);
+
+    private async Task OnInputAsync(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString() ?? string.Empty;
+        CurrentValueAsString = value;
+
+        if (value.Length == Length && IsAllowed(value) && OnComplete.HasDelegate)
+            await OnComplete.InvokeAsync(value);
+    }
+
+    private string ComputedCssClass => MergeClasses(
+        "otp",
+        SizeClass,
+        ColorClass,
+        Joined ? "otp-joined" : null
+    );
+
+    private string? SizeClass => Size switch
+    {
+        BlazyOtpSize.Default => null,
+        BlazyOtpSize.ExtraSmall => "otp-xs",
+        BlazyOtpSize.Small => "otp-sm",
+        BlazyOtpSize.Medium => "otp-md",
+        BlazyOtpSize.Large => "otp-lg",
+        BlazyOtpSize.ExtraLarge => "otp-xl",
+        _ => throw new ArgumentOutOfRangeException(nameof(Size), Size, null)
+    };
+
+    private string? ColorClass => Color switch
+    {
+        BlazyOtpColor.Default => null,
+        BlazyOtpColor.Neutral => "otp-neutral",
+        BlazyOtpColor.Primary => "otp-primary",
+        BlazyOtpColor.Secondary => "otp-secondary",
+        BlazyOtpColor.Accent => "otp-accent",
+        BlazyOtpColor.Info => "otp-info",
+        BlazyOtpColor.Success => "otp-success",
+        BlazyOtpColor.Warning => "otp-warning",
+        BlazyOtpColor.Error => "otp-error",
+        _ => throw new ArgumentOutOfRangeException(nameof(Color), Color, null)
+    };
+}

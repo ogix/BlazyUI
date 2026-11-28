@@ -1,0 +1,108 @@
+@namespace BlazyUI
+@inherits BlazyComponentBase
+@using System.Globalization
+
+@* The wrapped component must be a direct child: daisyUI matches its radius via :has(>.btn), :has(>.card), … *@
+<div class="@CssClass" style="@ComputedStyle" @attributes="AttributesWithoutStyle">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>
+    /// The style of the light effect.
+    /// </summary>
+    [Parameter]
+    public BlazyAuraVariant Variant { get; set; } = BlazyAuraVariant.Default;
+
+    /// <summary>
+    /// The light color. Set as a text color on the wrapper, so children inherit it unless they set their own
+    /// (buttons do; for cards add <c>text-base-content</c>). Has no effect on Rainbow, Holo, Gold and Silver.
+    /// For arbitrary colors use <c>Class="text-orange-600"</c>.
+    /// </summary>
+    [Parameter]
+    public BlazyAuraColor Color { get; set; } = BlazyAuraColor.Default;
+
+    /// <summary>
+    /// The thickness of the light ring.
+    /// </summary>
+    [Parameter]
+    public BlazyAuraSize Size { get; set; } = BlazyAuraSize.Default;
+
+    /// <summary>
+    /// Duration of one animation cycle. When null, daisyUI's defaults apply (6s; 20s for Holo).
+    /// </summary>
+    [Parameter]
+    public TimeSpan? Duration { get; set; }
+
+    /// <summary>
+    /// The element to highlight, e.g. a <see cref="BlazyButton"/> or <see cref="BlazyCard"/>.
+    /// It should have an opaque background.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string CssClass => MergeClasses(
+        "aura",
+        VariantClass,
+        ColorClass,
+        SizeClass
+    );
+
+    private string? ComputedStyle
+    {
+        get
+        {
+            var durationStyle = Duration is { } d
+                ? $"--tw-duration:{d.TotalMilliseconds.ToString("0.###", CultureInfo.InvariantCulture)}ms"
+                : null;
+
+            var consumerStyle = AdditionalAttributes?.TryGetValue("style", out var s) == true
+                ? Convert.ToString(s, CultureInfo.InvariantCulture)?.Trim().TrimEnd(';')
+                : null;
+
+            var parts = new[] { durationStyle, consumerStyle }.Where(p => !string.IsNullOrWhiteSpace(p));
+            var style = string.Join(";", parts);
+            return string.IsNullOrEmpty(style) ? null : style;
+        }
+    }
+
+    private IEnumerable<KeyValuePair<string, object>>? AttributesWithoutStyle
+        => AdditionalAttributes?.Where(a => !string.Equals(a.Key, "style", StringComparison.OrdinalIgnoreCase));
+
+    private string? VariantClass => Variant switch
+    {
+        BlazyAuraVariant.Default => null,
+        BlazyAuraVariant.Dual => "aura-dual",
+        BlazyAuraVariant.Rainbow => "aura-rainbow",
+        BlazyAuraVariant.Holo => "aura-holo",
+        BlazyAuraVariant.Gold => "aura-gold",
+        BlazyAuraVariant.Silver => "aura-silver",
+        BlazyAuraVariant.Glow => "aura-glow",
+        _ => throw new ArgumentOutOfRangeException(nameof(Variant), Variant, null)
+    };
+
+    private string? ColorClass => Color switch
+    {
+        BlazyAuraColor.Default => null,
+        BlazyAuraColor.Neutral => "text-neutral",
+        BlazyAuraColor.Primary => "text-primary",
+        BlazyAuraColor.Secondary => "text-secondary",
+        BlazyAuraColor.Accent => "text-accent",
+        BlazyAuraColor.Info => "text-info",
+        BlazyAuraColor.Success => "text-success",
+        BlazyAuraColor.Warning => "text-warning",
+        BlazyAuraColor.Error => "text-error",
+        _ => throw new ArgumentOutOfRangeException(nameof(Color), Color, null)
+    };
+
+    private string? SizeClass => Size switch
+    {
+        BlazyAuraSize.Default => null,
+        BlazyAuraSize.ExtraSmall => "aura-xs",
+        BlazyAuraSize.Small => "aura-sm",
+        BlazyAuraSize.Medium => "aura-md",
+        BlazyAuraSize.Large => "aura-lg",
+        BlazyAuraSize.ExtraLarge => "aura-xl",
+        _ => throw new ArgumentOutOfRangeException(nameof(Size), Size, null)
+    };
+}

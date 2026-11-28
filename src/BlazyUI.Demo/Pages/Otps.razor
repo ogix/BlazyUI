@@ -1,0 +1,168 @@
+@page "/otps"
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>OTP - BlazyUI</PageTitle>
+
+<h1 class="text-3xl font-bold mb-2">OTP</h1>
+<p class="mb-8 opacity-70">One-time code input for 2FA and passwordless login. A single input with one box per character, so paste and SMS autofill work out of the box.</p>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Basic</h2>
+    <CodeExample Code="@basicCode">
+        <BlazyOtp @bind-Value="basicValue" OnComplete="OnBasicComplete" />
+        <p class="mt-2 text-sm opacity-70">Value: @basicValue</p>
+        <p class="text-sm opacity-70">Completed: @(completedValue ?? "—")</p>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Length</h2>
+    <CodeExample Code="@lengthCode">
+        <div class="flex flex-col gap-4">
+            <BlazyOtp Length="4" @bind-Value="length4Value" />
+            <BlazyOtp Length="8" @bind-Value="length8Value" />
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Joined</h2>
+    <CodeExample Code="@joinedCode">
+        <BlazyOtp Joined Length="4" @bind-Value="joinedValue" />
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Sizes</h2>
+    <CodeExample Code="@sizesCode">
+        <div class="flex flex-col gap-4">
+            <BlazyOtp Length="4" Size="BlazyOtpSize.ExtraSmall" @bind-Value="sizeValue" />
+            <BlazyOtp Length="4" Size="BlazyOtpSize.Small" @bind-Value="sizeValue" />
+            <BlazyOtp Length="4" Size="BlazyOtpSize.Medium" @bind-Value="sizeValue" />
+            <BlazyOtp Length="4" Size="BlazyOtpSize.Large" @bind-Value="sizeValue" />
+            <BlazyOtp Length="4" Size="BlazyOtpSize.ExtraLarge" @bind-Value="sizeValue" />
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Colors</h2>
+    <p class="mb-4 text-sm opacity-70">The color shows on the boxes while the input has focus.</p>
+    <CodeExample Code="@colorsCode">
+        <div class="flex flex-wrap gap-4">
+            <BlazyOtp Length="4" Color="BlazyOtpColor.Neutral" @bind-Value="colorValue" />
+            <BlazyOtp Length="4" Color="BlazyOtpColor.Primary" @bind-Value="colorValue" />
+            <BlazyOtp Length="4" Color="BlazyOtpColor.Secondary" @bind-Value="colorValue" />
+            <BlazyOtp Length="4" Color="BlazyOtpColor.Accent" @bind-Value="colorValue" />
+            <BlazyOtp Length="4" Color="BlazyOtpColor.Info" @bind-Value="colorValue" />
+            <BlazyOtp Length="4" Color="BlazyOtpColor.Success" @bind-Value="colorValue" />
+            <BlazyOtp Length="4" Color="BlazyOtpColor.Warning" @bind-Value="colorValue" />
+            <BlazyOtp Length="4" Color="BlazyOtpColor.Error" @bind-Value="colorValue" />
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Alphanumeric</h2>
+    <CodeExample Code="@alphanumericCode">
+        <BlazyOtp Alphanumeric Length="6" @bind-Value="alphaValue" />
+        <p class="mt-2 text-sm opacity-70">Value: @alphaValue</p>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Disabled</h2>
+    <CodeExample Code="@disabledCode">
+        <BlazyOtp Length="4" Disabled="true" Value="1234" />
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">With Validation</h2>
+    <p class="mb-4 text-sm opacity-70">
+        The input always carries <code>required</code> and <code>pattern</code> (daisyUI's styling relies on <code>:valid</code>).
+        Add <code>novalidate</code> to the form so Blazor's validation handles submission instead of the browser's.
+    </p>
+    <CodeExample Code="@validationCode">
+        <EditForm Model="@formModel" OnValidSubmit="@HandleValidSubmit" OnInvalidSubmit="@(() => submitMessage = null)" novalidate class="flex flex-col gap-4 items-start">
+            <DataAnnotationsValidator />
+            <BlazyOtp @bind-Value="formModel.Code" Length="6" />
+            <ValidationMessage For="@(() => formModel.Code)" class="text-error text-sm" />
+            <BlazyButton Type="submit" Color="BlazyButtonColor.Primary">Verify</BlazyButton>
+            @if (submitMessage is not null)
+            {
+                <p class="text-success text-sm">@submitMessage</p>
+            }
+        </EditForm>
+    </CodeExample>
+</section>
+
+@code {
+    private string basicValue = "";
+    private string? completedValue;
+    private string length4Value = "";
+    private string length8Value = "";
+    private string joinedValue = "";
+    private string sizeValue = "";
+    private string colorValue = "";
+    private string alphaValue = "";
+    private string? submitMessage;
+    private VerifyModel formModel = new();
+
+    private void OnBasicComplete(string code) => completedValue = code;
+
+    private void HandleValidSubmit() => submitMessage = $"Code {formModel.Code} verified!";
+
+    private class VerifyModel
+    {
+        [Required(ErrorMessage = "Enter the code we sent you")]
+        [StringLength(6, MinimumLength = 6, ErrorMessage = "The code must be 6 digits")]
+        public string Code { get; set; } = "";
+    }
+
+    private string basicCode = @"<BlazyOtp @bind-Value=""code"" OnComplete=""Verify"" />
+
+@code {
+    private string code = """";
+    private void Verify(string code) { /* called once all 6 digits are entered */ }
+}";
+
+    private string lengthCode = @"<BlazyOtp Length=""4"" @bind-Value=""code"" />
+<BlazyOtp Length=""8"" @bind-Value=""code"" />";
+
+    private string joinedCode = @"<BlazyOtp Joined Length=""4"" @bind-Value=""code"" />";
+
+    private string sizesCode = @"<BlazyOtp Length=""4"" Size=""BlazyOtpSize.ExtraSmall"" @bind-Value=""code"" />
+<BlazyOtp Length=""4"" Size=""BlazyOtpSize.Small"" @bind-Value=""code"" />
+<BlazyOtp Length=""4"" Size=""BlazyOtpSize.Medium"" @bind-Value=""code"" />
+<BlazyOtp Length=""4"" Size=""BlazyOtpSize.Large"" @bind-Value=""code"" />
+<BlazyOtp Length=""4"" Size=""BlazyOtpSize.ExtraLarge"" @bind-Value=""code"" />";
+
+    private string colorsCode = @"<BlazyOtp Length=""4"" Color=""BlazyOtpColor.Neutral"" @bind-Value=""code"" />
+<BlazyOtp Length=""4"" Color=""BlazyOtpColor.Primary"" @bind-Value=""code"" />
+<BlazyOtp Length=""4"" Color=""BlazyOtpColor.Secondary"" @bind-Value=""code"" />
+<BlazyOtp Length=""4"" Color=""BlazyOtpColor.Accent"" @bind-Value=""code"" />
+<BlazyOtp Length=""4"" Color=""BlazyOtpColor.Info"" @bind-Value=""code"" />
+<BlazyOtp Length=""4"" Color=""BlazyOtpColor.Success"" @bind-Value=""code"" />
+<BlazyOtp Length=""4"" Color=""BlazyOtpColor.Warning"" @bind-Value=""code"" />
+<BlazyOtp Length=""4"" Color=""BlazyOtpColor.Error"" @bind-Value=""code"" />";
+
+    private string alphanumericCode = @"<BlazyOtp Alphanumeric Length=""6"" @bind-Value=""code"" />";
+
+    private string disabledCode = @"<BlazyOtp Length=""4"" Disabled=""true"" Value=""1234"" />";
+
+    private string validationCode = @"<EditForm Model=""@model"" OnValidSubmit=""@Submit"" novalidate>
+    <DataAnnotationsValidator />
+    <BlazyOtp @bind-Value=""model.Code"" Length=""6"" />
+    <ValidationMessage For=""@(() => model.Code)"" />
+    <BlazyButton Type=""submit"" Color=""BlazyButtonColor.Primary"">Verify</BlazyButton>
+</EditForm>
+
+@code {
+    private class VerifyModel
+    {
+        [Required, StringLength(6, MinimumLength = 6)]
+        public string Code { get; set; } = """";
+    }
+}";
+}

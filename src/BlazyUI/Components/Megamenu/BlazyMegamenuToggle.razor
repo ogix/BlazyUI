@@ -1,0 +1,32 @@
+@namespace BlazyUI
+@inherits BlazyComponentBase
+
+<button type="button"
+        class="@CssClass"
+        popovertarget="@For"
+        @attributes="AdditionalAttributes">
+    @if (ChildContent is not null)
+    {
+        @ChildContent
+    }
+    else
+    {
+        <text>Menu</text>
+    }
+</button>
+
+@code {
+    /// <summary>
+    /// The <see cref="BlazyMegamenu.Id"/> of a <see cref="BlazyMegamenu"/> with <c>Responsive</c> enabled.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string For { get; set; } = default!;
+
+    /// <summary>
+    /// Button content. Defaults to "Menu".
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string CssClass => MergeClasses("btn", "sm:hidden");
+}

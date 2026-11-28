@@ -1,0 +1,186 @@
+@page "/auras"
+
+<PageTitle>Aura - BlazyUI</PageTitle>
+
+<h1 class="text-3xl font-bold mb-2">Aura</h1>
+<p class="mb-8 opacity-70">
+    An animated border light around the one element you most want to highlight. Pure CSS.
+    The wrapped component should be a direct child with an opaque background.
+</p>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Card</h2>
+    <CodeExample Code="@cardCode">
+        <div class="p-6">
+            <BlazyAura Color="BlazyAuraColor.Primary">
+                <BlazyCard Class="w-72 text-base-content">
+                    <BlazyCardBody>
+                        <p>A card with an aura around it.</p>
+                    </BlazyCardBody>
+                </BlazyCard>
+            </BlazyAura>
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Button</h2>
+    <CodeExample Code="@buttonCode">
+        <div class="p-6">
+            <BlazyAura Color="BlazyAuraColor.Primary">
+                <BlazyButton Color="BlazyButtonColor.Primary">Upgrade now</BlazyButton>
+            </BlazyAura>
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Variants</h2>
+    <CodeExample Code="@variantsCode">
+        <div class="flex flex-wrap gap-8 p-6">
+            @foreach (var variant in Enum.GetValues<BlazyAuraVariant>())
+            {
+                <BlazyAura Variant="variant" Color="BlazyAuraColor.Secondary">
+                    <BlazyCard Class="w-48 text-base-content">
+                        <BlazyCardBody>
+                            <p>@variant</p>
+                        </BlazyCardBody>
+                    </BlazyCard>
+                </BlazyAura>
+            }
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Colors</h2>
+    <p class="mb-4 text-sm opacity-70">
+        The aura uses <code>currentColor</code>, so <code>Color</code> sets a text color on the wrapper.
+        It applies to the Default, Dual and Glow variants. For any other color, pass a class such as <code>text-orange-600</code>.
+    </p>
+    <CodeExample Code="@colorsCode">
+        <div class="flex flex-wrap gap-8 p-6">
+            @foreach (var color in Enum.GetValues<BlazyAuraColor>().Where(c => c != BlazyAuraColor.Default))
+            {
+                <BlazyAura Color="color">
+                    <BlazyButton>@color</BlazyButton>
+                </BlazyAura>
+            }
+            <BlazyAura Class="text-orange-600">
+                <BlazyButton>text-orange-600</BlazyButton>
+            </BlazyAura>
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Sizes</h2>
+    <CodeExample Code="@sizesCode">
+        <div class="flex flex-wrap items-center gap-8 p-6">
+            <BlazyAura Size="BlazyAuraSize.ExtraSmall" Color="BlazyAuraColor.Accent"><BlazyButton>XS</BlazyButton></BlazyAura>
+            <BlazyAura Size="BlazyAuraSize.Small" Color="BlazyAuraColor.Accent"><BlazyButton>SM</BlazyButton></BlazyAura>
+            <BlazyAura Size="BlazyAuraSize.Medium" Color="BlazyAuraColor.Accent"><BlazyButton>MD</BlazyButton></BlazyAura>
+            <BlazyAura Size="BlazyAuraSize.Large" Color="BlazyAuraColor.Accent"><BlazyButton>LG</BlazyButton></BlazyAura>
+            <BlazyAura Size="BlazyAuraSize.ExtraLarge" Color="BlazyAuraColor.Accent"><BlazyButton>XL</BlazyButton></BlazyAura>
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Duration</h2>
+    <CodeExample Code="@durationCode">
+        <div class="flex flex-wrap gap-8 p-6">
+            <BlazyAura Variant="BlazyAuraVariant.Rainbow" Duration="TimeSpan.FromSeconds(2)">
+                <BlazyCard Class="w-48 text-base-content">
+                    <BlazyCardBody><p>2s cycle</p></BlazyCardBody>
+                </BlazyCard>
+            </BlazyAura>
+            <BlazyAura Variant="BlazyAuraVariant.Rainbow" Class="duration-2000">
+                <BlazyCard Class="w-48 text-base-content">
+                    <BlazyCardBody><p>duration-2000 class</p></BlazyCardBody>
+                </BlazyCard>
+            </BlazyAura>
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Pricing Card</h2>
+    <CodeExample Code="@pricingCode">
+        <div class="p-6">
+            <BlazyAura Variant="BlazyAuraVariant.Rainbow">
+                <BlazyCard Class="w-80 shadow-sm text-base-content">
+                    <BlazyCardBody>
+                        <BlazyBadge Color="BlazyBadgeColor.Warning" Size="BlazyBadgeSize.ExtraSmall">Most Popular</BlazyBadge>
+                        <div class="flex justify-between">
+                            <h2 class="text-3xl font-bold">Premium</h2>
+                            <span class="text-xl">$29/mo</span>
+                        </div>
+                        <ul class="mt-6 flex flex-col gap-2 text-xs">
+                            <li>✓ High-resolution image generation</li>
+                            <li>✓ Customizable style templates</li>
+                            <li>✓ Batch processing</li>
+                            <li class="opacity-50 line-through">Seamless cloud integration</li>
+                        </ul>
+                        <div class="mt-6">
+                            <BlazyButton Color="BlazyButtonColor.Primary" Block>Subscribe</BlazyButton>
+                        </div>
+                    </BlazyCardBody>
+                </BlazyCard>
+            </BlazyAura>
+        </div>
+    </CodeExample>
+</section>
+
+@code {
+    private string cardCode = @"<BlazyAura Color=""BlazyAuraColor.Primary"">
+    @* text-base-content: otherwise the card text inherits the aura color *@
+    <BlazyCard Class=""w-72 text-base-content"">
+        <BlazyCardBody>
+            <p>A card with an aura around it.</p>
+        </BlazyCardBody>
+    </BlazyCard>
+</BlazyAura>";
+
+    private string buttonCode = @"<BlazyAura Color=""BlazyAuraColor.Primary"">
+    <BlazyButton Color=""BlazyButtonColor.Primary"">Upgrade now</BlazyButton>
+</BlazyAura>";
+
+    private string variantsCode = @"<BlazyAura Variant=""BlazyAuraVariant.Default"">...</BlazyAura>
+<BlazyAura Variant=""BlazyAuraVariant.Dual"">...</BlazyAura>
+<BlazyAura Variant=""BlazyAuraVariant.Rainbow"">...</BlazyAura>
+<BlazyAura Variant=""BlazyAuraVariant.Holo"">...</BlazyAura>
+<BlazyAura Variant=""BlazyAuraVariant.Gold"">...</BlazyAura>
+<BlazyAura Variant=""BlazyAuraVariant.Silver"">...</BlazyAura>
+<BlazyAura Variant=""BlazyAuraVariant.Glow"">...</BlazyAura>";
+
+    private string colorsCode = @"<BlazyAura Color=""BlazyAuraColor.Primary"">
+    <BlazyButton>Primary</BlazyButton>
+</BlazyAura>
+
+@* Any Tailwind text color *@
+<BlazyAura Class=""text-orange-600"">
+    <BlazyButton>text-orange-600</BlazyButton>
+</BlazyAura>";
+
+    private string sizesCode = @"<BlazyAura Size=""BlazyAuraSize.ExtraSmall""><BlazyButton>XS</BlazyButton></BlazyAura>
+<BlazyAura Size=""BlazyAuraSize.Small""><BlazyButton>SM</BlazyButton></BlazyAura>
+<BlazyAura Size=""BlazyAuraSize.Medium""><BlazyButton>MD</BlazyButton></BlazyAura>
+<BlazyAura Size=""BlazyAuraSize.Large""><BlazyButton>LG</BlazyButton></BlazyAura>
+<BlazyAura Size=""BlazyAuraSize.ExtraLarge""><BlazyButton>XL</BlazyButton></BlazyAura>";
+
+    private string durationCode = @"<BlazyAura Variant=""BlazyAuraVariant.Rainbow"" Duration=""TimeSpan.FromSeconds(2)"">...</BlazyAura>
+
+@* or with a Tailwind duration class *@
+<BlazyAura Variant=""BlazyAuraVariant.Rainbow"" Class=""duration-2000"">...</BlazyAura>";
+
+    private string pricingCode = @"<BlazyAura Variant=""BlazyAuraVariant.Rainbow"">
+    <BlazyCard Class=""w-80 shadow-sm text-base-content"">
+        <BlazyCardBody>
+            <BlazyBadge Color=""BlazyBadgeColor.Warning"" Size=""BlazyBadgeSize.ExtraSmall"">Most Popular</BlazyBadge>
+            ...
+            <BlazyButton Color=""BlazyButtonColor.Primary"" Block>Subscribe</BlazyButton>
+        </BlazyCardBody>
+    </BlazyCard>
+</BlazyAura>";
+}

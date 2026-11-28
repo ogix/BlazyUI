@@ -1,0 +1,67 @@
+@namespace BlazyUI
+@inherits BlazyComponentBase
+
+@* Two roots on purpose: the panel must be the immediate next sibling of its trigger. *@
+<button type="button"
+        class="@TriggerCssClass"
+        popovertarget="@Id"
+        @attributes="AdditionalAttributes">
+    @if (TitleContent is not null)
+    {
+        @TitleContent
+    }
+    else
+    {
+        @Title
+    }
+</button>
+<div id="@Id" class="@PanelClass" popover="auto">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>
+    /// Text of the top-level trigger.
+    /// </summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>
+    /// Custom trigger content. Takes precedence over <see cref="Title"/>.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? TitleContent { get; set; }
+
+    /// <summary>
+    /// The id of the panel. Auto-generated if not set.
+    /// </summary>
+    [Parameter]
+    public string Id { get; set; } = BlazyMegamenuIdGenerator.Next();
+
+    /// <summary>
+    /// Hides the arrow on the trigger.
+    /// </summary>
+    [Parameter]
+    public bool HideArrow { get; set; }
+
+    /// <summary>
+    /// Additional CSS classes for the panel. (<see cref="BlazyComponentBase.Class"/> applies to the trigger.)
+    /// </summary>
+    [Parameter]
+    public string? PanelClass { get; set; }
+
+    /// <summary>
+    /// Panel content, e.g. a <see cref="BlazyMenu"/> or any custom markup.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string? TriggerCssClass
+    {
+        get
+        {
+            var merged = MergeClasses(HideArrow ? "after:content-none" : null);
+            return string.IsNullOrEmpty(merged) ? null : merged;
+        }
+    }
+}

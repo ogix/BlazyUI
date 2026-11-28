@@ -1,0 +1,275 @@
+@page "/megamenus"
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<PageTitle>Megamenu - BlazyUI</PageTitle>
+
+<h1 class="text-3xl font-bold mb-2">Megamenu</h1>
+<p class="mb-8 opacity-70">
+    A large top-of-page menu. Each item opens a panel built on the native Popover API, so no JavaScript is needed.
+    daisyUI intends one megamenu per page. This demo shows several for comparison.
+</p>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Basic</h2>
+    <p class="mb-4 text-sm opacity-70">
+        Links inside a panel use client-side navigation. The panel closes after navigating (<code>CloseOnNavigation</code>, on by default).
+        Last navigated: <strong>@(CurrentTopic ?? "—")</strong>
+    </p>
+    <CodeExample Code="@basicCode">
+        <div class="h-56">
+            <BlazyMegamenu Class="p-2 border border-base-300">
+                <BlazyMegamenuItem Title="Services">
+                    <BlazyMenu>
+                        <BlazyMenuItem Href="megamenus?topic=enterprise">Enterprise</BlazyMenuItem>
+                        <BlazyMenuItem Href="megamenus?topic=crm">CRM software</BlazyMenuItem>
+                        <BlazyMenuItem Href="megamenus?topic=security">Security</BlazyMenuItem>
+                        <BlazyMenuItem Href="megamenus?topic=consulting">Consulting</BlazyMenuItem>
+                    </BlazyMenu>
+                </BlazyMegamenuItem>
+                <BlazyMegamenuItem Title="AI">
+                    <BlazyMenu>
+                        <BlazyMenuItem Href="megamenus?topic=ai-infra">AI infrastructure</BlazyMenuItem>
+                        <BlazyMenuItem Href="megamenus?topic=image-gen">Image generation</BlazyMenuItem>
+                        <BlazyMenuItem Href="megamenus?topic=mcp">MCP servers</BlazyMenuItem>
+                    </BlazyMenu>
+                </BlazyMegamenuItem>
+                <BlazyMegamenuItem Title="Cloud">
+                    <BlazyMenu>
+                        <BlazyMenuItem Href="megamenus?topic=compute">Cloud computing</BlazyMenuItem>
+                        <BlazyMenuItem Href="megamenus?topic=storage">Storage solutions</BlazyMenuItem>
+                        <BlazyMenuItem Href="megamenus?topic=cdn">CDN performance</BlazyMenuItem>
+                    </BlazyMenu>
+                </BlazyMegamenuItem>
+            </BlazyMegamenu>
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">With Plain Links</h2>
+    <p class="mb-4 text-sm opacity-70">Plain <code>&lt;a&gt;</code> and <code>&lt;button&gt;</code> elements placed directly in the menu get the same styling and indicator.</p>
+    <CodeExample Code="@linksCode">
+        <div class="h-56">
+            <BlazyMegamenu Class="p-2 border border-base-300">
+                <BlazyMegamenuItem Title="Services">
+                    <BlazyMenu>
+                        <BlazyMenuItem Href="megamenus?topic=enterprise">Enterprise</BlazyMenuItem>
+                        <BlazyMenuItem Href="megamenus?topic=consulting">Consulting</BlazyMenuItem>
+                    </BlazyMenu>
+                </BlazyMegamenuItem>
+                <a href="megamenus?topic=docs">Documentation</a>
+                <a href="megamenus?topic=pricing">Pricing</a>
+                <button type="button" @onclick="@(() => loginClicks++)">Login (@loginClicks)</button>
+            </BlazyMegamenu>
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Wide Panels</h2>
+    <p class="mb-4 text-sm opacity-70">With <code>Width="BlazyMegamenuWidth.Wide"</code>, every panel is as wide as the menu.</p>
+    <CodeExample Code="@wideCode">
+        <div class="h-56">
+            <BlazyMegamenu Width="BlazyMegamenuWidth.Wide" Class="p-2 border border-base-300">
+                <BlazyMegamenuItem Title="One">
+                    <BlazyMenu Direction="BlazyMenuDirection.Horizontal">
+                        <BlazyMenuItem Href="megamenus?topic=enterprise">Enterprise</BlazyMenuItem>
+                        <BlazyMenuItem Href="megamenus?topic=crm">CRM software</BlazyMenuItem>
+                        <BlazyMenuItem Href="megamenus?topic=security">Security</BlazyMenuItem>
+                    </BlazyMenu>
+                </BlazyMegamenuItem>
+                <BlazyMegamenuItem Title="Two">
+                    <BlazyMenu Direction="BlazyMenuDirection.Horizontal">
+                        <BlazyMenuItem Href="megamenus?topic=ai-infra">AI infrastructure</BlazyMenuItem>
+                        <BlazyMenuItem Href="megamenus?topic=mcp">MCP servers</BlazyMenuItem>
+                    </BlazyMenu>
+                </BlazyMegamenuItem>
+                <BlazyMegamenuItem Title="Three">
+                    <BlazyMenu Direction="BlazyMenuDirection.Horizontal">
+                        <BlazyMenuItem Href="megamenus?topic=compute">Cloud computing</BlazyMenuItem>
+                        <BlazyMenuItem Href="megamenus?topic=storage">Storage</BlazyMenuItem>
+                    </BlazyMenu>
+                </BlazyMegamenuItem>
+            </BlazyMegamenu>
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Responsive, in a NavBar</h2>
+    <p class="mb-4 text-sm opacity-70">
+        With <code>Responsive</code> set, the menu is hidden on small screens and opens as a vertical sheet from a <code>BlazyMegamenuToggle</code>.
+        Resize the window below the <code>sm</code> breakpoint to try it.
+    </p>
+    <CodeExample Code="@navbarCode">
+        <div class="h-72">
+            <BlazyNavBar Class="bg-base-100 shadow-sm">
+                <BlazyNavBarStart>
+                    <a class="btn btn-ghost text-xl">Acme</a>
+                </BlazyNavBarStart>
+                <BlazyNavBarCenter>
+                    <BlazyMegamenu Id="site-megamenu" Responsive Width="BlazyMegamenuWidth.Full">
+                        <BlazyMegamenuItem Title="Products">
+                            <div class="flex max-sm:flex-col items-start">
+                                <BlazyMenu Class="w-full md:menu-horizontal">
+                                    <li>
+                                        <ul>
+                                            <BlazyMenuTitle>Solutions</BlazyMenuTitle>
+                                            <BlazyMenuItem Href="megamenus?topic=design">Design</BlazyMenuItem>
+                                            <BlazyMenuItem Href="megamenus?topic=dev">Development</BlazyMenuItem>
+                                            <BlazyMenuItem Href="megamenus?topic=hosting">Hosting</BlazyMenuItem>
+                                        </ul>
+                                    </li>
+                                    <li>
+                                        <ul>
+                                            <BlazyMenuTitle>Products</BlazyMenuTitle>
+                                            <BlazyMenuItem Href="megamenus?topic=ui-kit">UI Kit</BlazyMenuItem>
+                                            <BlazyMenuItem Href="megamenus?topic=cloud">Cloud Platform</BlazyMenuItem>
+                                            <BlazyMenuItem Href="megamenus?topic=oss">Open source</BlazyMenuItem>
+                                        </ul>
+                                    </li>
+                                </BlazyMenu>
+                            </div>
+                        </BlazyMegamenuItem>
+                        <BlazyMegamenuItem Title="Company">
+                            <BlazyMenu>
+                                <BlazyMenuItem Href="megamenus?topic=about">About us</BlazyMenuItem>
+                                <BlazyMenuItem Href="megamenus?topic=contact">Contact us</BlazyMenuItem>
+                            </BlazyMenu>
+                        </BlazyMegamenuItem>
+                        <a href="megamenus?topic=pricing">Pricing</a>
+                    </BlazyMegamenu>
+                </BlazyNavBarCenter>
+                <BlazyNavBarEnd>
+                    <BlazyMegamenuToggle For="site-megamenu" />
+                </BlazyNavBarEnd>
+            </BlazyNavBar>
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Without Arrows</h2>
+    <CodeExample Code="@noArrowCode">
+        <div class="h-40">
+            <BlazyMegamenu Class="p-2 border border-base-300">
+                <BlazyMegamenuItem Title="One" HideArrow PanelClass="p-4">Content for the first item</BlazyMegamenuItem>
+                <BlazyMegamenuItem Title="Two" HideArrow PanelClass="p-4">Content for the second item</BlazyMegamenuItem>
+            </BlazyMegamenu>
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Sizes</h2>
+    <CodeExample Code="@sizesCode">
+        <div class="flex flex-col gap-4 items-start pb-24">
+            @foreach (var size in sizes)
+            {
+                <BlazyMegamenu Size="size" Class="p-2 border border-base-300">
+                    <BlazyMegamenuItem Title="One" PanelClass="p-4">@size: first item</BlazyMegamenuItem>
+                    <BlazyMegamenuItem Title="Two" PanelClass="p-4">@size: second item</BlazyMegamenuItem>
+                    <BlazyMegamenuItem Title="Three" PanelClass="p-4">@size: third item</BlazyMegamenuItem>
+                </BlazyMegamenu>
+            }
+        </div>
+    </CodeExample>
+</section>
+
+@code {
+    private int loginClicks;
+
+    private static readonly BlazyMegamenuSize[] sizes =
+    [
+        BlazyMegamenuSize.ExtraSmall,
+        BlazyMegamenuSize.Small,
+        BlazyMegamenuSize.Medium,
+        BlazyMegamenuSize.Large,
+        BlazyMegamenuSize.ExtraLarge
+    ];
+
+    private string? CurrentTopic
+    {
+        get
+        {
+            var query = new Uri(Navigation.Uri).Query.TrimStart('?');
+            return query.Split('&')
+                .Select(p => p.Split('=', 2))
+                .Where(p => p.Length == 2 && p[0] == "topic")
+                .Select(p => Uri.UnescapeDataString(p[1]))
+                .FirstOrDefault();
+        }
+    }
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+        => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+
+    private string basicCode = @"<BlazyMegamenu Class=""p-2 border border-base-300"">
+    <BlazyMegamenuItem Title=""Services"">
+        <BlazyMenu>
+            <BlazyMenuItem Href=""enterprise"">Enterprise</BlazyMenuItem>
+            <BlazyMenuItem Href=""crm"">CRM software</BlazyMenuItem>
+            <BlazyMenuItem Href=""security"">Security</BlazyMenuItem>
+        </BlazyMenu>
+    </BlazyMegamenuItem>
+    <BlazyMegamenuItem Title=""AI"">
+        <BlazyMenu>
+            <BlazyMenuItem Href=""ai-infrastructure"">AI infrastructure</BlazyMenuItem>
+            <BlazyMenuItem Href=""mcp"">MCP servers</BlazyMenuItem>
+        </BlazyMenu>
+    </BlazyMegamenuItem>
+</BlazyMegamenu>";
+
+    private string linksCode = @"<BlazyMegamenu Class=""p-2 border border-base-300"">
+    <BlazyMegamenuItem Title=""Services"">
+        <BlazyMenu>...</BlazyMenu>
+    </BlazyMegamenuItem>
+    @* Plain links must be direct children of the megamenu *@
+    <a href=""docs"">Documentation</a>
+    <a href=""pricing"">Pricing</a>
+    <button type=""button"" @onclick=""Login"">Login</button>
+</BlazyMegamenu>";
+
+    private string wideCode = @"<BlazyMegamenu Width=""BlazyMegamenuWidth.Wide"" Class=""p-2 border border-base-300"">
+    <BlazyMegamenuItem Title=""One"">
+        <BlazyMenu Direction=""BlazyMenuDirection.Horizontal"">
+            <BlazyMenuItem Href=""enterprise"">Enterprise</BlazyMenuItem>
+            <BlazyMenuItem Href=""crm"">CRM software</BlazyMenuItem>
+        </BlazyMenu>
+    </BlazyMegamenuItem>
+    <BlazyMegamenuItem Title=""Two"">...</BlazyMegamenuItem>
+</BlazyMegamenu>";
+
+    private string navbarCode = @"<BlazyNavBar Class=""bg-base-100 shadow-sm"">
+    <BlazyNavBarStart>
+        <a class=""btn btn-ghost text-xl"">Acme</a>
+    </BlazyNavBarStart>
+    <BlazyNavBarCenter>
+        <BlazyMegamenu Id=""site-megamenu"" Responsive Width=""BlazyMegamenuWidth.Full"">
+            <BlazyMegamenuItem Title=""Products"">...</BlazyMegamenuItem>
+            <BlazyMegamenuItem Title=""Company"">...</BlazyMegamenuItem>
+            <a href=""pricing"">Pricing</a>
+        </BlazyMegamenu>
+    </BlazyNavBarCenter>
+    <BlazyNavBarEnd>
+        @* Visible below the sm breakpoint only *@
+        <BlazyMegamenuToggle For=""site-megamenu"" />
+    </BlazyNavBarEnd>
+</BlazyNavBar>";
+
+    private string noArrowCode = @"<BlazyMegamenu Class=""p-2 border border-base-300"">
+    <BlazyMegamenuItem Title=""One"" HideArrow PanelClass=""p-4"">Content for the first item</BlazyMegamenuItem>
+    <BlazyMegamenuItem Title=""Two"" HideArrow PanelClass=""p-4"">Content for the second item</BlazyMegamenuItem>
+</BlazyMegamenu>";
+
+    private string sizesCode = @"<BlazyMegamenu Size=""BlazyMegamenuSize.ExtraSmall"">...</BlazyMegamenu>
+<BlazyMegamenu Size=""BlazyMegamenuSize.Small"">...</BlazyMegamenu>
+<BlazyMegamenu Size=""BlazyMegamenuSize.Medium"">...</BlazyMegamenu>
+<BlazyMegamenu Size=""BlazyMegamenuSize.Large"">...</BlazyMegamenu>
+<BlazyMegamenu Size=""BlazyMegamenuSize.ExtraLarge"">...</BlazyMegamenu>";
+}

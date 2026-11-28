@@ -1,0 +1,104 @@
+@namespace BlazyUI
+@inherits BlazyComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+
+@* Flat DOM required: daisyUI's selectors rely on direct children and sibling order. *@
+<div @key="_renderKey"
+     id="@Id"
+     class="@CssClass"
+     popover="@(Responsive ? "auto" : null)"
+     @attributes="AdditionalAttributes">
+    <span class="megamenu-active"></span>
+    @ChildContent
+</div>
+
+@code {
+    private int _renderKey;
+
+    /// <summary>
+    /// The id of the container. Auto-generated if not set.
+    /// Pass it to <see cref="BlazyMegamenuToggle.For"/> when <see cref="Responsive"/> is enabled.
+    /// </summary>
+    [Parameter]
+    public string Id { get; set; } = BlazyMegamenuIdGenerator.Next();
+
+    /// <summary>
+    /// The size of the top-level items.
+    /// </summary>
+    [Parameter]
+    public BlazyMegamenuSize Size { get; set; } = BlazyMegamenuSize.Default;
+
+    /// <summary>
+    /// The width of the item panels.
+    /// </summary>
+    [Parameter]
+    public BlazyMegamenuWidth Width { get; set; } = BlazyMegamenuWidth.Default;
+
+    /// <summary>
+    /// On small screens, hide the menu and show it as a vertical sheet opened by a
+    /// <see cref="BlazyMegamenuToggle"/> (adds <c>popover</c> and <c>max-sm:megamenu-vertical</c>).
+    /// </summary>
+    [Parameter]
+    public bool Responsive { get; set; }
+
+    /// <summary>
+    /// Close any open panel (and the small-screen sheet) after client-side navigation.
+    /// Implemented by re-creating the menu's DOM, so state inside panels is reset. Defaults to true.
+    /// </summary>
+    [Parameter]
+    public bool CloseOnNavigation { get; set; } = true;
+
+    /// <summary>
+    /// Menu content: <see cref="BlazyMegamenuItem"/>s and plain <c>&lt;a&gt;</c>/<c>&lt;button&gt;</c> links.
+    /// Up to 10 items and 10 plain links.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+        => Navigation.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (!CloseOnNavigation)
+            return;
+
+        _renderKey++;
+        InvokeAsync(StateHasChanged);
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+        => Navigation.LocationChanged -= OnLocationChanged;
+
+    private string CssClass => MergeClasses(
+        "megamenu",
+        // daisyUI's anchor names (--megamenu, --mm1…) are global; scope them so several
+        // megamenus on one page don't position panels/indicators against each other.
+        "[anchor-scope:all]",
+        SizeClass,
+        WidthClass,
+        Responsive ? "max-sm:megamenu-vertical" : null
+    );
+
+    private string? SizeClass => Size switch
+    {
+        BlazyMegamenuSize.Default => null,
+        BlazyMegamenuSize.ExtraSmall => "megamenu-xs",
+        BlazyMegamenuSize.Small => "megamenu-sm",
+        BlazyMegamenuSize.Medium => "megamenu-md",
+        BlazyMegamenuSize.Large => "megamenu-lg",
+        BlazyMegamenuSize.ExtraLarge => "megamenu-xl",
+        _ => throw new ArgumentOutOfRangeException(nameof(Size), Size, null)
+    };
+
+    private string? WidthClass => Width switch
+    {
+        BlazyMegamenuWidth.Default => null,
+        BlazyMegamenuWidth.Wide => "megamenu-wide",
+        BlazyMegamenuWidth.Full => "megamenu-full",
+        _ => throw new ArgumentOutOfRangeException(nameof(Width), Width, null)
+    };
+}
