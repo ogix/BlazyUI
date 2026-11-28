@@ -1,7 +1,10 @@
 @namespace BlazyUI
 @inherits BlazyComponentBase
 
-<BlazyButton @attributes="AdditionalAttributes"
+@* type="button": inside a form a default (submit) button would submit instead of toggling the popover.
+   It comes before @attributes so a consumer can still override it. *@
+<BlazyButton type="button"
+             @attributes="AdditionalAttributes"
              Color="@ButtonColor"
              Size="@ButtonSize"
              Variant="@ButtonVariant"

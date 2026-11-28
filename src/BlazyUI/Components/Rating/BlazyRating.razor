@@ -1,22 +1,28 @@
 @namespace BlazyUI
-@inherits BlazyInputBase<int>
+@using System.Globalization
+@using System.Numerics
+@typeparam TValue where TValue : struct, INumber<TValue>
+@inherits BlazyInputBase<TValue>
 
 <div id="@GetFieldId()" class="@ContainerCssClass" @attributes="AdditionalAttributes">
     @if (AllowClear)
     {
         <input type="radio"
-               name="@Name"
+               name="@_name"
                class="rating-hidden"
-               checked="@(CurrentValue == 0)"
+               aria-label="@GetItemLabel(TValue.Zero)"
+               checked="@(CurrentValue == TValue.Zero)"
                disabled="@Disabled"
-               @onchange="@(() => CurrentValue = 0)" />
+               @onchange="@(() => CurrentValue = TValue.Zero)" />
     }
-    @for (int i = 1; i <= Max; i++)
+    @for (int i = 1; i <= ItemCount; i++)
     {
-        var value = i;
+        var index = i;
+        var value = ValueAt(index);
         <input type="radio"
-               name="@Name"
-               class="@ItemCssClass"
+               name="@_name"
+               class="@GetItemCssClass(index)"
+               aria-label="@GetItemLabel(value)"
                checked="@(CurrentValue == value)"
                disabled="@Disabled"
                @onchange="@(() => CurrentValue = value)" />
@@ -24,11 +30,11 @@
 </div>
 
 @code {
-    private static int _instanceCounter;
+    private readonly string _generatedName = $"blazy-rating-{Guid.NewGuid().ToString("N")[..8]}";
     private string _name = default!;
 
     /// <summary>
-    /// The name attribute for the radio group. Auto-generated if not specified.
+    /// The name attribute for the radio group. A name unique to this instance is generated if not specified.
     /// </summary>
     [Parameter]
     public string? Name { get; set; }
@@ -52,10 +58,19 @@
     public BlazyRatingMask Mask { get; set; } = BlazyRatingMask.Star2;
 
     /// <summary>
-    /// Whether to show half ratings. Note: Visual only, value is still integer.
+    /// Whether to allow half ratings. When true, each item is split into two halves and
+    /// the value moves in steps of 0.5 on the same 0 to Max scale (3.5 = three and a half).
+    /// Requires a fractional value type such as double, float or decimal.
     /// </summary>
     [Parameter]
     public bool Half { get; set; }
+
+    /// <summary>
+    /// Builds the accessible label of each radio from the rating it selects (0 is the clear option).
+    /// Defaults to "3 of 5" style labels ("Clear rating" for 0).
+    /// </summary>
+    [Parameter]
+    public Func<TValue, string>? ItemLabel { get; set; }
 
     /// <summary>
     /// The background color class for the rating items (e.g., "bg-orange-400", "bg-yellow-400").
@@ -70,10 +85,41 @@
     public bool AllowClear { get; set; }
 
     /// <inheritdoc />
-    protected override void OnInitialized()
+    protected override void OnParametersSet()
     {
-        base.OnInitialized();
-        _name = Name ?? GetFieldName() ?? $"rating-{++_instanceCounter}";
+        base.OnParametersSet();
+        // Radios only behave as one group (single selection, arrow keys) when they share a name.
+        // The generated name is per instance, so ratings rendered in a loop stay independent.
+        _name = string.IsNullOrEmpty(Name) ? _generatedName : Name;
+
+        // An integer type truncates 0.5 to 0, so it cannot represent a half rating.
+        if (Half && TValue.CreateTruncating(0.5) == TValue.Zero)
+        {
+            throw new InvalidOperationException(
+                $"{nameof(BlazyRating<TValue>)}: {nameof(Half)} requires a fractional value type such as double, float or decimal, but the bound value is {typeof(TValue).Name}.");
+        }
+    }
+
+    private int ItemCount => Half ? Max * 2 : Max;
+
+    // Radio index (1-based) to the rating it selects: every radio is one step, and a step is 0.5 when Half is on.
+    private TValue ValueAt(int index) => Half
+        ? TValue.CreateChecked(index) / TValue.CreateChecked(2)
+        : TValue.CreateChecked(index);
+
+    private string GetItemLabel(TValue value)
+    {
+        if (ItemLabel is not null)
+        {
+            return ItemLabel(value);
+        }
+
+        if (value == TValue.Zero)
+        {
+            return "Clear rating";
+        }
+
+        return $"{value.ToString(null, CultureInfo.CurrentCulture)} of {Max}";
     }
 
     /// <inheritdoc />
@@ -82,17 +128,17 @@
     /// <inheritdoc />
     protected override bool TryParseValueFromString(
         string? value,
-        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out int result,
+        out TValue result,
         [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
     {
-        if (int.TryParse(value, out result))
+        if (TValue.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out result))
         {
             validationErrorMessage = null;
             return true;
         }
 
-        result = 0;
-        validationErrorMessage = $"The value '{value}' is not a valid integer.";
+        result = TValue.Zero;
+        validationErrorMessage = $"The value '{value}' is not a valid number.";
         return false;
     }
 
@@ -102,9 +148,19 @@
         SizeClass
     );
 
-    private string ItemCssClass => string.Join(" ",
-        new[] { "mask", MaskClass, BackgroundColor }
+    private string GetItemCssClass(int index) => string.Join(" ",
+        new[] { "mask", MaskClass, HalfClass(index), BackgroundColor }
             .Where(c => !string.IsNullOrEmpty(c)));
+
+    private string? HalfClass(int index)
+    {
+        if (!Half)
+        {
+            return null;
+        }
+
+        return index % 2 == 1 ? "mask-half-1" : "mask-half-2";
+    }
 
     private string SizeClass => Size switch
     {

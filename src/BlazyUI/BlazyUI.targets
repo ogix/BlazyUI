@@ -5,7 +5,8 @@
         <BlazyUIDir Condition="'$(BlazyUIDir)' == ''">$(MSBuildProjectDirectory)\bin\blazyui</BlazyUIDir>
     </PropertyGroup>
 
-    <Target Name="CopyContents" BeforeTargets="Build">
+    <!-- Target names are global across every imported package, so keep this one specific to BlazyUI. -->
+    <Target Name="BlazyUICopySourceFiles" BeforeTargets="Build">
         <!-- Include the files from the package `source` folder -->
         <ItemGroup>
             <Files Include="$(MSBuildThisFileDirectory)..\source\**\*" />

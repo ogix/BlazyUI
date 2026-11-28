@@ -65,22 +65,59 @@
         _groupName = Name ?? $"tabs-{Guid.NewGuid():N}";
     }
 
+    // The active tab is tracked in a field: a component must not write to its own [Parameter].
+    // The parameter only overrides the field when the parent actually passes a new value.
+    private string? _activeTab;
+    private string? _lastActiveTabParameter;
+
     protected override void OnParametersSet()
     {
-        if (ActiveTab != null)
+        if (ActiveTab != _lastActiveTabParameter)
         {
-            _activatedTabs.Add(ActiveTab);
+            _lastActiveTabParameter = ActiveTab;
+            _activeTab = ActiveTab;
         }
 
-        _context = new BlazyTabsContext(_groupName, ActiveTab, OnTabSelected, LoadMode, _activatedTabs);
+        UpdateContext();
+    }
+
+    private void UpdateContext()
+    {
+        if (_activeTab != null)
+        {
+            _activatedTabs.Add(_activeTab);
+        }
+
+        // Keep the same instance while nothing changed, so the CascadingValue does not notify every tab.
+        if (_context is null || _context.ActiveTab != _activeTab || _context.LoadMode != LoadMode)
+        {
+            _context = new BlazyTabsContext(_groupName, _activeTab, OnTabSelected, LoadMode, _activatedTabs);
+        }
     }
 
     private void OnTabSelected(string? tabId)
     {
-        if (ActiveTab != tabId)
+        if (_activeTab == tabId)
         {
-            ActiveTab = tabId;
-            ActiveTabChanged.InvokeAsync(tabId);
+            return;
+        }
+
+        _activeTab = tabId;
+        UpdateContext();
+        StateHasChanged();
+        _ = NotifyActiveTabChangedAsync(tabId);
+    }
+
+    private async Task NotifyActiveTabChangedAsync(string? tabId)
+    {
+        try
+        {
+            await ActiveTabChanged.InvokeAsync(tabId);
+        }
+        catch (Exception ex)
+        {
+            // Not awaited by the caller, so hand the exception to the renderer instead of losing it.
+            await DispatchExceptionAsync(ex);
         }
     }
 

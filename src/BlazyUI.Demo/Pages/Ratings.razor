@@ -25,6 +25,16 @@
 </section>
 
 <section class="mb-12">
+    <h2 class="text-xl font-semibold mb-4">Half Ratings</h2>
+    <CodeExample Code="@halfCode">
+        <div class="flex flex-col gap-2">
+            <BlazyRating @bind-Value="halfValue" Half BackgroundColor="bg-orange-400" />
+            <p class="text-sm opacity-70">Rating: @halfValue / 5</p>
+        </div>
+    </CodeExample>
+</section>
+
+<section class="mb-12">
     <h2 class="text-xl font-semibold mb-4">Different Max Values</h2>
     <CodeExample Code="@maxCode">
         <div class="flex flex-col gap-4">
@@ -152,6 +162,7 @@
 @code {
     private int basicValue = 3;
     private int clearableValue = 0;
+    private double halfValue = 3.5;
     private int max3Value = 2;
     private int max10Value = 7;
     private int maskStarValue = 3;
@@ -187,24 +198,31 @@
 
     private string clearableCode = @"<BlazyRating @bind-Value=""value"" AllowClear />";
 
+    private string halfCode = @"@* Half needs a fractional value type *@
+<BlazyRating @bind-Value=""value"" Half />
+
+@code {
+    private double value = 3.5;
+}";
+
     private string maxCode = @"<BlazyRating @bind-Value=""value"" Max=""3"" />
 <BlazyRating @bind-Value=""value"" Max=""10"" />";
 
-    private string maskCode = @"<BlazyRating Mask=""BlazyRatingMask.Star"" />
-<BlazyRating Mask=""BlazyRatingMask.Star2"" />
-<BlazyRating Mask=""BlazyRatingMask.Heart"" BackgroundColor=""bg-red-400"" />";
+    private string maskCode = @"<BlazyRating @bind-Value=""value"" Mask=""BlazyRatingMask.Star"" />
+<BlazyRating @bind-Value=""value"" Mask=""BlazyRatingMask.Star2"" />
+<BlazyRating @bind-Value=""value"" Mask=""BlazyRatingMask.Heart"" BackgroundColor=""bg-red-400"" />";
 
-    private string sizesCode = @"<BlazyRating Size=""BlazyRatingSize.ExtraSmall"" />
-<BlazyRating Size=""BlazyRatingSize.Small"" />
-<BlazyRating Size=""BlazyRatingSize.Medium"" />
-<BlazyRating Size=""BlazyRatingSize.Large"" />
-<BlazyRating Size=""BlazyRatingSize.ExtraLarge"" />";
+    private string sizesCode = @"<BlazyRating @bind-Value=""value"" Size=""BlazyRatingSize.ExtraSmall"" />
+<BlazyRating @bind-Value=""value"" Size=""BlazyRatingSize.Small"" />
+<BlazyRating @bind-Value=""value"" Size=""BlazyRatingSize.Medium"" />
+<BlazyRating @bind-Value=""value"" Size=""BlazyRatingSize.Large"" />
+<BlazyRating @bind-Value=""value"" Size=""BlazyRatingSize.ExtraLarge"" />";
 
-    private string colorsCode = @"<BlazyRating BackgroundColor=""bg-orange-400"" />
-<BlazyRating BackgroundColor=""bg-yellow-400"" />
-<BlazyRating BackgroundColor=""bg-green-500"" />
-<BlazyRating BackgroundColor=""bg-blue-500"" />
-<BlazyRating BackgroundColor=""bg-purple-500"" />";
+    private string colorsCode = @"<BlazyRating @bind-Value=""value"" BackgroundColor=""bg-orange-400"" />
+<BlazyRating @bind-Value=""value"" BackgroundColor=""bg-yellow-400"" />
+<BlazyRating @bind-Value=""value"" BackgroundColor=""bg-green-500"" />
+<BlazyRating @bind-Value=""value"" BackgroundColor=""bg-blue-500"" />
+<BlazyRating @bind-Value=""value"" BackgroundColor=""bg-purple-500"" />";
 
     private string validationCode = @"<EditForm Model=""@formModel"" OnValidSubmit=""@HandleValidSubmit"">
     <DataAnnotationsValidator />

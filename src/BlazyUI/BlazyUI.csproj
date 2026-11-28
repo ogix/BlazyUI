@@ -42,7 +42,8 @@
   <!-- Pack component source files for Tailwind CSS scanning -->
   <Target Name="CopySourceFiles" BeforeTargets="GenerateNuspec">
     <ItemGroup>
-      <SourceFiles Include="Components\**\*.razor;Components\**\*.razor.cs" />
+      <!-- All of Components, not only .razor: base classes such as BlazyInputBase.cs emit class names too. -->
+      <SourceFiles Include="Components\**\*.razor;Components\**\*.cs" />
     </ItemGroup>
     <Copy SourceFiles="@(SourceFiles)" DestinationFiles="@(SourceFiles->'$(IntermediateOutputPath)source\Components\%(RecursiveDir)%(Filename)%(Extension)')" />
     <ItemGroup>

@@ -5,7 +5,9 @@
 @foreach (var modal in _modals)
 {
     @* modal-open keeps the dialog visible if JS is unavailable; when JS runs, showModal() makes it a real modal dialog. *@
-    <dialog @key="modal.Id" @ref="modal.Element" class="modal @(modal.IsClosing ? "" : "modal-open")">
+    <dialog @key="modal.Id" @ref="modal.Element" class="modal @(modal.IsClosing ? "" : "modal-open")"
+            aria-labelledby="@(modal.Type == BlazyModalType.Custom ? null : TitleId(modal))"
+            aria-describedby="@(modal.Type == BlazyModalType.Custom ? null : MessageId(modal))">
         <div class="modal-box @modal.CssClass">
             @if (modal.Type == BlazyModalType.Custom)
             {
@@ -34,8 +36,8 @@
                         }
                     </div>
                     <div class="flex-1">
-                        <h3 class="font-bold text-lg">@modal.Title</h3>
-                        <p class="py-4">@modal.Message</p>
+                        <h3 id="@TitleId(modal)" class="font-bold text-lg">@modal.Title</h3>
+                        <p id="@MessageId(modal)" class="py-4">@modal.Message</p>
                     </div>
                 </div>
 
@@ -176,6 +178,10 @@
             // JS interop is not available during prerendering.
         }
     }
+
+    private static string TitleId(BlazyModalReference modal) => $"blazy-modal-title-{modal.Id:N}";
+
+    private static string MessageId(BlazyModalReference modal) => $"blazy-modal-message-{modal.Id:N}";
 
     private static string GetIconColorClass(BlazyModalType type) => type switch
     {
