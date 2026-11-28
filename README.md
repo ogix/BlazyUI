@@ -104,6 +104,7 @@ In your `MainLayout.razor` or `App.razor`:
 - **BlazyRating** - Star rating input
 - **BlazyNumberInput** - Numeric input with validation
 - **BlazyDateInput** - Date input with validation
+- **BlazyOtp** - One-time code input with per-character boxes
 - **BlazyFileInput** - File upload input
 - **BlazyFieldset** - Form field grouping
 - **BlazyFormField** - Form field with label, hint, and validation
@@ -122,14 +123,16 @@ In your `MainLayout.razor` or `App.razor`:
 - **BlazyKbd** - Keyboard key styling
 - **BlazyIndicator** - Notification badges
 - **BlazyTimeline** - Chronological events
+- **BlazyAura** - Animated light border or glow to highlight an element
 
 ### Dialogs & Overlays
 - **BlazyDropdown** - Dropdown menu using the Popover API
-- **BlazyModalProvider** - Dialog windows (via `IBlazyModalService`)
+- **BlazyModalProvider** - Native modal dialogs with Escape and focus handling (via `IBlazyModalService`)
 - **BlazyToastProvider** - Toast notifications (via `IBlazyToastService`)
 
 ### Navigation
-- **BlazyMenu** - Vertical menu with items and dropdowns
+- **BlazyMenu** - Vertical menu with items, dropdowns and paged submenus
+- **BlazyMegamenu** - Wide navigation panels with grouped links
 - **BlazySteps** - Step-based navigation
 
 ## Usage Examples
