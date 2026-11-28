@@ -12,13 +12,13 @@ public enum BlazyTabLoadMode
 
     /// <summary>
     /// Only the active tab's content is rendered. Switching away destroys the content.
-    /// Requires ActiveTab binding.
+    /// Works with an ActiveTab binding or with DefaultActive on the initial tab.
     /// </summary>
     Lazy,
 
     /// <summary>
     /// Tab content is rendered on first activation and kept in the DOM.
-    /// Requires ActiveTab binding.
+    /// Works with an ActiveTab binding or with DefaultActive on the initial tab.
     /// </summary>
     LazyOnce
 }

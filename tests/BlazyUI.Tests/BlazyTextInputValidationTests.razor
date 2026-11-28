@@ -1,0 +1,70 @@
+@inherits BlazyTestContext
+
+@code {
+    private sealed class SignupModel
+    {
+        [Required]
+        public string? Name { get; set; }
+    }
+
+    [Fact]
+    public void ValidInput_HasNoErrorClass()
+    {
+        var model = new SignupModel { Name = "Ada" };
+        var cut = Render(@<EditForm Model="model">
+                              <DataAnnotationsValidator />
+                              <BlazyTextInput @bind-Value="model.Name" />
+                          </EditForm>);
+
+        cut.Find("form").Submit();
+
+        Assert.DoesNotContain("input-error", cut.Find("input").ClassList);
+    }
+
+    [Fact]
+    public void InvalidInput_GetsErrorClassAfterSubmit()
+    {
+        var model = new SignupModel();
+        var cut = Render(@<EditForm Model="model">
+                              <DataAnnotationsValidator />
+                              <BlazyTextInput @bind-Value="model.Name" />
+                          </EditForm>);
+
+        Assert.DoesNotContain("input-error", cut.Find("input").ClassList);
+
+        cut.Find("form").Submit();
+
+        Assert.Contains("input-error", cut.Find("input").ClassList);
+    }
+
+    [Fact]
+    public void ErrorClass_ClearsOnceInputBecomesValid()
+    {
+        var model = new SignupModel();
+        var cut = Render(@<EditForm Model="model">
+                              <DataAnnotationsValidator />
+                              <BlazyTextInput @bind-Value="model.Name" />
+                          </EditForm>);
+
+        cut.Find("form").Submit();
+        Assert.Contains("input-error", cut.Find("input").ClassList);
+
+        cut.Find("input").Change("Grace");
+
+        Assert.Equal("Grace", model.Name);
+        Assert.DoesNotContain("input-error", cut.Find("input").ClassList);
+    }
+
+    [Fact]
+    public void NameAndId_ComeFromBoundExpression()
+    {
+        var model = new SignupModel();
+        var cut = Render(@<EditForm Model="model">
+                              <BlazyTextInput @bind-Value="model.Name" />
+                          </EditForm>);
+
+        var input = cut.Find("input");
+        Assert.Equal("model.Name", input.GetAttribute("name"));
+        Assert.Equal("model_Name", input.Id);
+    }
+}

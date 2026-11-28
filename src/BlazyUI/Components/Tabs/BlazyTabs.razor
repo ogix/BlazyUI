@@ -49,7 +49,7 @@
     public EventCallback<string?> ActiveTabChanged { get; set; }
 
     /// <summary>
-    /// Controls how tab content is rendered. Lazy and LazyOnce modes require ActiveTab binding.
+    /// Controls how tab content is rendered. Without an ActiveTab binding, the lazy modes start from the tab marked DefaultActive.
     /// </summary>
     [Parameter]
     public BlazyTabLoadMode LoadMode { get; set; } = BlazyTabLoadMode.Eager;

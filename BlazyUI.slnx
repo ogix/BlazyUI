@@ -3,4 +3,7 @@
     <Project Path="src/BlazyUI.Demo/BlazyUI.Demo.csproj" />
     <Project Path="src/BlazyUI/BlazyUI.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BlazyUI.Tests/BlazyUI.Tests.csproj" />
+  </Folder>
 </Solution>

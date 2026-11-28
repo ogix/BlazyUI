@@ -1,0 +1,76 @@
+name: Release
+
+# Publishes BlazyUI to nuget.org and creates a GitHub release.
+# Runs only for a pushed v* tag (e.g. v0.16.0 or v1.0.0-beta.1), or manually with a v* tag selected
+# in "Use workflow from". The package version is taken from the tag, not from BlazyUI.csproj.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the GitHub release
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # A manual run started from a branch has no tag to take the version from.
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Get version from tag
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag '$GITHUB_REF_NAME' is not v<major>.<minor>.<patch>[-prerelease]"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      # Library and tests only: the demo (and its npm build) is not part of the package.
+      - name: Test
+        run: dotnet test --project tests/BlazyUI.Tests/BlazyUI.Tests.csproj -c Release
+
+      - name: Pack
+        run: >
+          dotnet pack src/BlazyUI/BlazyUI.csproj -c Release -o artifacts
+          -p:Version=${{ steps.version.outputs.version }}
+
+      # Pushing the .nupkg also pushes the .snupkg next to it to the symbol server.
+      - name: Push to nuget.org
+        run: >
+          dotnet nuget push "artifacts/BlazyUI.${{ steps.version.outputs.version }}.nupkg"
+          --source https://api.nuget.org/v3/index.json
+          --api-key "$NUGET_API_KEY"
+          --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+
+      - name: Create GitHub release
+        run: |
+          flags=(--generate-notes --verify-tag --title "$GITHUB_REF_NAME")
+          if [[ "${{ steps.version.outputs.prerelease }}" == "true" ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" "${flags[@]}" artifacts/*.nupkg artifacts/*.snupkg
+        env:
+          GH_TOKEN: ${{ github.token }}
