@@ -110,6 +110,7 @@ public class BlazyModalService : IBlazyModalService
             ComponentType = typeof(TComponent),
             Parameters = parameters,
             CloseOnBackdropClick = options.CloseOnBackdropClick,
+            CloseOnEscape = options.CloseOnEscape,
             CssClass = options.CssClass,
             TaskCompletionSource = tcs
         };
@@ -138,7 +139,7 @@ public class BlazyModalService : IBlazyModalService
     private async void CloseModal(BlazyModalInstance instance)
     {
         var modal = _modals.FirstOrDefault(m => m.Instance == instance);
-        if (modal != null)
+        if (modal != null && !modal.IsClosing)
         {
             modal.IsClosing = true;
             OnChange?.Invoke();
