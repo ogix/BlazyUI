@@ -153,7 +153,7 @@
 
         modal.IsClosing = true;
         StateHasChanged(); // removes modal-open; OnAfterRenderAsync then closes the native dialog
-        await Task.Delay(300); // Wait for CSS closing animation
+        await Task.Delay(BlazyModalService.CloseAnimationDuration);
         _service?.CloseModalById(modal.Id, confirmed);
     }
 
@@ -189,7 +189,8 @@
         BlazyModalType.Warning => "text-warning",
         BlazyModalType.Error => "text-error",
         BlazyModalType.Confirm => "text-base-content",
-        _ => ""
+        // Custom modals render their own content and never reach this method.
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
     };
 
     public async ValueTask DisposeAsync()

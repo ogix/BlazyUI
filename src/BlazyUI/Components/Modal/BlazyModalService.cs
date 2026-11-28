@@ -5,6 +5,9 @@ namespace BlazyUI;
 
 public class BlazyModalService : IBlazyModalService
 {
+    /// <summary>How long a modal stays rendered after closing starts, so the CSS closing animation can finish.</summary>
+    internal static readonly TimeSpan CloseAnimationDuration = TimeSpan.FromMilliseconds(300);
+
     private readonly List<BlazyModalReference> _modals = new();
 
     public event Action? OnChange;
@@ -130,12 +133,6 @@ public class BlazyModalService : IBlazyModalService
         return new BlazyModalResult<TResult> { Confirmed = result.Confirmed };
     }
 
-    internal void CloseModal(BlazyModalReference modal, bool confirmed)
-    {
-        modal.TaskCompletionSource.TrySetResult(new BlazyModalResult { Confirmed = confirmed });
-        CloseModal(modal.Instance!);
-    }
-
     private async void CloseModal(BlazyModalInstance instance)
     {
         var modal = _modals.FirstOrDefault(m => m.Instance == instance);
@@ -143,7 +140,7 @@ public class BlazyModalService : IBlazyModalService
         {
             modal.IsClosing = true;
             OnChange?.Invoke();
-            await Task.Delay(300); // Wait for CSS closing animation
+            await Task.Delay(CloseAnimationDuration);
             _modals.Remove(modal);
             OnChange?.Invoke();
         }

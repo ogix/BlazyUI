@@ -23,8 +23,8 @@ h1:focus {
 
 #blazor-error-ui {
     display: none;
-    background: oklch(var(--er));
-    color: oklch(var(--erc));
+    background: var(--color-error);
+    color: var(--color-error-content);
     position: fixed;
     bottom: 0;
     left: 0;

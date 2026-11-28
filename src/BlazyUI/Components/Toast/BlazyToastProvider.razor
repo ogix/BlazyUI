@@ -63,6 +63,13 @@
         {
             _toasts = _service.Toasts;
 
+            // Drop timers of toasts that are gone (e.g. after Clear()), so they do not linger until they fire.
+            foreach (var id in _timers.Keys.Where(id => _toasts.All(t => t.Id != id)).ToList())
+            {
+                _timers[id].Dispose();
+                _timers.Remove(id);
+            }
+
             // Set up timers for new toasts with auto-dismiss
             foreach (var toast in _toasts)
             {

@@ -486,3 +486,8 @@ src/BlazyUI.Demo/node_modules/
 
 # Git worktrees
 .worktrees/
+
+# Local screenshots and tool output in the repo root
+/*.png
+/nul
+.playwright-mcp/

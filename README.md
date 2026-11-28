@@ -235,7 +235,7 @@ Override component styles using the `Class` parameter. TailwindMerge handles cla
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/BlazyUI.git
+git clone https://github.com/ogix/BlazyUI.git
 cd BlazyUI
 
 # Build the solution
