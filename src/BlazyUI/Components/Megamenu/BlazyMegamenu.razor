@@ -16,6 +16,16 @@
 @code {
     private int _renderKey;
 
+    [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Megamenu items always use popovers (and the responsive sheet does too).
+        if (firstRender)
+            await PopoverFallback.EnsureAsync(JS);
+    }
+
     /// <summary>
     /// The id of the container. Auto-generated if not set.
     /// Pass it to <see cref="BlazyMegamenuToggle.For"/> when <see cref="Responsive"/> is enabled.

@@ -21,6 +21,15 @@
 </div>
 
 @code {
+    [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await PopoverFallback.EnsureAsync(JS);
+    }
+
     private readonly string _id = $"blazy-dd-{Guid.NewGuid().ToString("N")[..8]}";
     private string _triggerStyle => $"anchor-name: --{_id}";
     private string _contentStyle => $"position-anchor: --{_id}";
